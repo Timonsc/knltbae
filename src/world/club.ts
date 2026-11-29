@@ -94,12 +94,23 @@ export function buildClub(): Club {
         if (c !== null) ground[tx + ty * n] = c;
       }
   };
-  // The club lawn with mowing stripes.
-  paint(0, 0, WORLD, WORLD, (tx, ty) => {
+  // Mown lawn with stripes around the facilities, its ragged edge fading
+  // into the island's wild grass.
+  paint(-20, -20, WORLD + 20, WORLD + 20, (tx, ty, x, y) => {
+    const e = lawnEdge(x, y);
+    if (e > 1.5 || (e > 0 && hash2(tx * 5, ty * 3) < e / 1.5)) return null;
     const stripe = Math.floor((tx + ty * 0.15) / 10) % 2;
     const h = hash2(tx, ty);
     const c = stripe ? P.grassA : P.grassB;
     return h > 0.93 ? shade(c, 1.08) : h < 0.05 ? shade(c, 0.92) : c;
+  });
+  // Dirt trails from the club into the woods, down to the beaches.
+  paint(G0, G0, G0 + GSIZE, G0 + GSIZE, (tx, ty, x, y) => {
+    const d = trailDist(x, y);
+    if (d > 1.4 || coast(x, y) > -4 || lawnEdge(x, y) < -1) return null;
+    if (d > 0.9 && hash2(tx * 3, ty * 7) > (1.4 - d) * 2) return null; // ragged verge
+    const h = hash2(tx * 7, ty * 3);
+    return h > 0.94 ? P.stone : h < 0.3 ? hex("#b8925e") : hex("#c9a46a");
   });
 
   // Grey stone flagging (ishidatami) in staggered courses.
@@ -136,9 +147,7 @@ export function buildClub(): Club {
 
   // Koi pond with a stone rim.
   paint(98, 14, 124, 48, (tx, ty, wx, wy) => {
-    const x = wx - 111;
-    const y = wy - 31;
-    const d = (x * x) / (11 * 11) + (y * y) / (14 * 14) + 0.06 * Math.sin(tx * 0.3) * Math.cos(ty * 0.25);
+    const d = pondD(wx, wy);
     if (d < 0.78) {
       const k = hash2(Math.floor(tx / 2), Math.floor(ty / 2));
       if (d < 0.6 && k > 0.985) return k > 0.993 ? P.white : P.orange; // koi
@@ -146,6 +155,18 @@ export function buildClub(): Club {
       return d < 0.4 ? hex("#2a9db8") : hex("#3cb8c4");
     }
     if (d < 1) return hash2(Math.floor(tx / 2), Math.floor(ty / 2)) > 0.5 ? P.stone : P.stoneDark;
+    return null;
+  });
+
+  // A stream spills out of the pond and winds east through the woods to the
+  // sea: clear water, pebbly banks and lush wet grass.
+  paint(118, 10, G0 + GSIZE, 60, (tx, ty, x, y) => {
+    const s = streamDist(x, y);
+    if (s === null || pondD(x, y) < 0.78 || coast(x, y) > 0.5) return null;
+    const w = streamWidth(x);
+    if (s < w) return s < w * 0.45 ? hex("#2a9db8") : hash2(tx, ty) > 0.97 ? P.foam : hex("#3cb8c4");
+    if (s < w + 0.7) return hash2(Math.floor(tx / 2), Math.floor(ty / 2)) > 0.5 ? P.stone : P.stoneDark;
+    if (s < w + 2.2 && coast(x, y) < -8) return hash2(tx * 3, ty) > 0.5 ? hex("#3a9a44") : hex("#349040");
     return null;
   });
 
@@ -192,7 +213,7 @@ export function buildClub(): Club {
   place("koiB", M.koinobori([P.vermilion, P.pink, P.orange]), 66, 24);
   place("torii", M.torii(), 60, 30);
   const lantern = M.stoneLantern();
-  for (const [x, y] of [[56.5, 12], [63.5, 12], [56.5, 20], [63.5, 20], [96, 22], [100, 44], [124, 34]] as const)
+  for (const [x, y] of [[56.5, 12], [63.5, 12], [56.5, 20], [63.5, 20], [96, 22], [100, 44], [124, 26], [124, 37]] as const)
     place("lantern", lantern, x, y);
   place("balls", M.ballPyramid(), 36, 63.5);
   place("balls", M.ballPyramid(), 104.5, 64);
@@ -200,72 +221,131 @@ export function buildClub(): Club {
   for (const x of [48, 66, 84]) place("bench", benchB, x + 5, 66.8);
   for (const y of [74, 98]) place("benchR", benchB, 101.5, y, Math.PI / 2);
 
-  // A clipped hedge around the club grounds, open at the entrance.
-  const hedgeB = M.hedge(30);
-  for (let x = 15; x < WORLD; x += 30) {
-    if (x < 50 || x > 70) place("hedge", hedgeB, x, 1.5);
-    place("hedge", hedgeB, x, 126.5);
-  }
-  for (let y = 15; y < WORLD; y += 30) {
-    place("hedgeV", hedgeB, 1.5, y, Math.PI / 2);
-    place("hedgeV", hedgeB, 126.5, y, Math.PI / 2);
-  }
-
-  const inClub = (x: number, y: number) => x > -3 && x < WORLD + 3 && y > -3 && y < WORLD + 3;
   const occupied = (x: number, y: number) =>
     (x > 2 && x < 106 && y > 60 && y < 116) || // courts block + promenade
     (x > 43 && x < 77 && y > 12 && y < 62) || // clubhouse + terrace + entrance
     (x > 55 && x < 65 && y < 34) || // entrance path, also through the woods
     (x > 94 && x < 126 && y > 12 && y < 50); // pond
+  // Free ground at least `m` meters from paths, the stream and the pier.
+  const clear = (x: number, y: number, m: number) =>
+    trailDist(x, y) > m && (streamDist(x, y) ?? 99) > streamWidth(x) + m && !(x > 58 - m && x < 62 + m && y < 34);
   const palms = Array.from({ length: 4 }, (_, i) => M.palm(200 + i));
   const sakuras = Array.from({ length: 5 }, (_, i) => M.sakura(100 + i));
   const pines = Array.from({ length: 3 }, (_, i) => M.pine(150 + i));
+  const cedars = Array.from({ length: 4 }, (_, i) => M.cedar(700 + i));
+  const camphors = Array.from({ length: 3 }, (_, i) => M.camphor(720 + i));
+  const maples = Array.from({ length: 3 }, (_, i) => M.maple(740 + i));
+  const bamboos = Array.from({ length: 3 }, (_, i) => M.bamboo(760 + i));
+  const ferns = Array.from({ length: 4 }, (_, i) => M.fern(780 + i));
+  const hydrangeas = Array.from({ length: 2 }, (_, i) => M.hydrangea(800 + i));
   const rocks = Array.from({ length: 3 }, (_, i) => M.rock(250 + i));
   const yawOf = () => Math.floor(rng() * 4) * (Math.PI / 2);
-  const tree = (x: number, y: number, sakuraShare: number) => {
-    if (rng() < sakuraShare) {
-      const k = Math.floor(rng() * sakuras.length);
-      place(`sakura${k}`, sakuras[k], x, y, yawOf());
+  const pickOf = (key: string, list: M.Built[], x: number, y: number) => {
+    const k = Math.floor(rng() * list.length);
+    place(`${key}${k}`, list[k], x, y, yawOf());
+  };
+  // Specimen trees on the lawn: cherries, maples and the odd shady camphor.
+  const tree = (x: number, y: number) => {
+    const t = rng();
+    if (t < 0.55) pickOf("sakura", sakuras, x, y);
+    else if (t < 0.75) pickOf("maple", maples, x, y);
+    else if (t < 0.9) pickOf("pine", pines, x, y);
+    else pickOf("camphor", camphors, x, y);
+  };
+  // Woodland: dark cedar stands and camphors with pines, cherries and maples
+  // mixed in; a second noise field picks which kind dominates where.
+  const woodTree = (x: number, y: number) => {
+    const mixF = woods(x * 1.7 + 500, y * 1.7 - 300);
+    const t = rng();
+    if (mixF > 0.6) {
+      if (t < 0.6) pickOf("cedar", cedars, x, y);
+      else if (t < 0.8) pickOf("camphor", camphors, x, y);
+      else pickOf("pine", pines, x, y);
+    } else if (mixF > 0.35) {
+      if (t < 0.4) pickOf("camphor", camphors, x, y);
+      else if (t < 0.6) pickOf("cedar", cedars, x, y);
+      else if (t < 0.75) pickOf("maple", maples, x, y);
+      else if (t < 0.9) pickOf("sakura", sakuras, x, y);
+      else pickOf("pine", pines, x, y);
     } else {
-      const k = Math.floor(rng() * pines.length);
-      place(`pine${k}`, pines[k], x, y, yawOf());
+      if (t < 0.35) pickOf("sakura", sakuras, x, y);
+      else if (t < 0.6) pickOf("pine", pines, x, y);
+      else if (t < 0.8) pickOf("maple", maples, x, y);
+      else pickOf("camphor", camphors, x, y);
     }
   };
 
-  // Inside the club: scattered cherry trees, pines and flowering bushes.
-  for (let i = 0; i < 70; i++) {
+  // On the lawn: scattered specimen trees and flowering bushes.
+  for (let i = 0; i < 60; i++) {
     const x = 8 + rng() * 112;
     const y = 6 + rng() * 116;
-    if (!occupied(x, y)) tree(x, y, 0.6);
+    if (!occupied(x, y) && lawnEdge(x, y) < -3 && clear(x, y, 3)) tree(x, y);
   }
   for (let i = 0; i < 40; i++) {
     const x = 8 + rng() * 112;
     const y = 4 + rng() * 120;
-    if (occupied(x, y)) continue;
-    const fl = rng() > 0.4;
-    const k = Math.floor(rng() * 4);
-    place(`bush${k}${fl}`, M.bush(300 + k, fl), x, y);
+    if (occupied(x, y) || lawnEdge(x, y) > 0 || !clear(x, y, 1)) continue;
+    if (rng() < 0.3) pickOf("hydrangea", hydrangeas, x, y);
+    else {
+      const fl = rng() > 0.4;
+      const k = Math.floor(rng() * 4);
+      place(`bush${k}${fl}`, M.bush(300 + k, fl), x, y);
+    }
   }
-  // Flower beds along the terrace.
+  // Flower beds along the terrace, hydrangeas around the pond, and a bamboo
+  // grove screening the back of the clubhouse.
   for (let x = 46; x <= 74; x += 4) place(`bed${x % 3}`, M.bush(400 + (x % 3), true), x, 61.6);
+  for (let i = 0; i < 9; i++) {
+    const a = i * 0.7 + 0.4;
+    const x = 111 + Math.cos(a) * 14.5 * (1 + 0.1 * Math.sin(i * 3));
+    const y = 31 + Math.sin(a) * 17;
+    if (clear(x, y, 1.5)) pickOf("hydrangea", hydrangeas, x, y);
+  }
+  for (const [x, y] of [[44, 16], [40, 22], [79, 15], [82, 21], [38, 30]] as const) pickOf("bamboo", bamboos, x, y);
+  // A ring of woodland just past the lawn, so the club sits in a clearing
+  // with trees overhanging its edges.
+  for (let i = 0; i < 420; i++) {
+    const x = -34 + rng() * (WORLD + 68);
+    const y = -34 + rng() * (WORLD + 68);
+    const le = lawnEdge(x, y);
+    if (le < 2.5 || le > 20 || coast(x, y) > -11 || occupied(x, y) || !clear(x, y, 3)) continue;
+    if (rng() < 0.75 - le * 0.025) woodTree(x, y);
+    else if (rng() < 0.4) pickOf("fern", ferns, x, y);
+  }
+  // Reeds and ferns along the stream banks.
+  for (let x = 128; x < 230; x += 2.5) {
+    const sy = streamY(x);
+    if (coast(x, sy) > -9) break;
+    const side = rng() < 0.5 ? -1 : 1;
+    const y = sy + side * (streamWidth(x) + 1.2 + rng() * 2);
+    if (rng() < 0.6) pickOf("fern", ferns, x + rng(), y);
+    else if (rng() < 0.2) pickOf("bamboo", bamboos, x, sy + side * (streamWidth(x) + 4));
+  }
 
   // The wild island around the club: woods of pine and cherry, meadows with
   // flowers, palms fringing the beach and rocks in the surf.
-  for (let i = 0; i < 2400; i++) {
+  for (let i = 0; i < 3400; i++) {
     const x = G0 + 4 + rng() * (GSIZE - 8);
     const y = G0 + 4 + rng() * (GSIZE - 8);
     const sd = coast(x, y);
-    if (sd > -3 || inClub(x, y) || (x > 55 && x < 65 && y < 0)) continue;
+    const le = lawnEdge(x, y);
+    if (sd > -3 || le < 0.5 || occupied(x, y) || !clear(x, y, 1)) continue;
     if (sd > -11) {
       if (rng() < 0.2) place(`palm${i % 4}`, palms[i % 4], x, y, yawOf());
       else if (rng() < 0.04) place(`rock${i % 3}`, rocks[i % 3], x, y, yawOf());
       continue;
     }
-    const f = woods(x, y);
+    const big = le > 3 && clear(x, y, 3); // room for a canopy
+    // Woods thicken towards the club so it sits in a clearing.
+    const f = Math.max(woods(x, y), le < 16 ? 0.62 - le * 0.012 : 0);
     if (f > 0.5) {
-      if (rng() < Math.min(0.8, (f - 0.45) * 3)) tree(x, y, 0.3);
-    } else if (rng() < 0.03) tree(x, y, 0.7);
+      if (big && rng() < Math.min(0.85, (f - 0.45) * 3)) woodTree(x, y);
+      else if (rng() < 0.3) pickOf("fern", ferns, x, y);
+    } else if (bamboo(x, y) && big && rng() < 0.5) pickOf("bamboo", bamboos, x, y);
+    else if (big && rng() < 0.035) woodTree(x, y);
     else if (rng() < 0.03) place(`bushW${i % 4}`, M.bush(300 + (i % 4), f < 0.3), x, y);
+    else if (rng() < 0.02) pickOf("hydrangea", hydrangeas, x, y);
+    else if (rng() < 0.05) pickOf("fern", ferns, x, y);
   }
   for (let i = 0; i < 20; i++) {
     const a = rng() * Math.PI * 2;
@@ -429,6 +509,72 @@ function landDist(x: number, y: number): number {
   return Math.min(d, Math.hypot(x - VOLCANO[0], y - VOLCANO[1]) - 130);
 }
 
+// Club facilities (x0, y0, x1, y1) the mown lawn surrounds.
+const FACILITIES: [number, number, number, number][] = [
+  [2, 60, 106, 117], // courts, promenade, scoreboard
+  [43, 12, 77, 62], // clubhouse, terrace, entrance
+  [94, 12, 127, 50], // koi pond
+];
+
+// Distance (m) past the lawn's wavy edge: negative on the lawn.
+function lawnEdge(x: number, y: number): number {
+  let d = Infinity;
+  for (const [x0, y0, x1, y1] of FACILITIES) d = Math.min(d, Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)));
+  return d - (6 + 7 * woods(x * 2.3 + 100, y * 2.3 + 100));
+}
+
+function pondD(x: number, y: number): number {
+  const u = x - 111;
+  const v = y - 31;
+  return (u * u) / (11 * 11) + (v * v) / (14 * 14) + 0.06 * Math.sin((x - G0) * RES * 0.3) * Math.cos((y - G0) * RES * 0.25);
+}
+
+// The stream's centerline, leaving the pond eastwards and meandering more
+// as it goes.
+const STREAM_X0 = 121;
+function streamY(x: number): number {
+  const t = Math.min(1, Math.max(0, (x - STREAM_X0) / 25));
+  return 31 + t * (9 * Math.sin((x - STREAM_X0) * 0.055) + 3.5 * Math.sin(x * 0.14));
+}
+function streamWidth(x: number): number {
+  return 1.2 + Math.min(1.3, Math.max(0, (x - STREAM_X0) / 60));
+}
+// Distance (m) from the stream's centerline, or null where there's no stream.
+function streamDist(x: number, y: number): number | null {
+  if (x < STREAM_X0 || coast(x, streamY(x)) > 2) return null;
+  // Correct for the slope so the banks stay even on bends.
+  const slope = (streamY(x + 0.5) - streamY(x - 0.5)) / 1;
+  return Math.abs(y - streamY(x)) / Math.hypot(1, slope);
+}
+
+// Winding dirt trails from the club out to the beaches.
+const TRAILS: [number, number][][] = [
+  [[3, 63.5], [-12, 60], [-30, 67], [-48, 59], [-66, 63], [-90, 58]],
+  [[71, 117], [67, 134], [77, 151], [70, 170], [76, 190], [72, 215]],
+  [[126, 46], [140, 58], [134, 76], [152, 96], [168, 104], [200, 118]],
+];
+function trailDist(px: number, py: number): number {
+  // A gentle wobble so trails aren't ruler-straight between bends.
+  const x = px + 0.9 * Math.sin(py * 0.31);
+  const y = py + 0.9 * Math.sin(px * 0.27);
+  let best = Infinity;
+  for (const pts of TRAILS)
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1];
+      const [bx, by] = pts[i];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+      best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+    }
+  return best;
+}
+
+// Bamboo groves: patches of a separate noise field.
+function bamboo(x: number, y: number): boolean {
+  return woods(x * 1.3 - 700, y * 1.3 + 400) > 0.8;
+}
+
 // Smooth 0..1 value noise; high values are woodland.
 function woods(x: number, y: number): number {
   const s = 26;
@@ -463,7 +609,12 @@ function terrain(x: number, y: number): Color {
   if (d > -7) return h > 0.96 ? P.white : h < 0.05 ? shade(P.sand, 0.93) : P.sand;
   if (d > -8.5 && hash2(tx * 7, ty * 3) < (d + 8.5) / 1.5) return P.sand; // ragged grass edge
   const f = woods(x, y);
-  if (f > 0.5) return h > 0.8 ? hex("#44a64a") : h < 0.1 ? hex("#3a9a44") : hex("#40a046"); // forest floor
+  if (f > 0.5) {
+    // Forest floor, darker deeper in the woods.
+    const deep = Math.min(1, (f - 0.5) * 4);
+    const c = h > 0.8 ? hex("#3e9a46") : h < 0.1 ? hex("#2f8040") : hex("#378c42");
+    return mix(c, hex("#2a7039"), deep * 0.6);
+  }
   if (f < 0.25 && h > 0.975) return [P.pink, P.white, P.yellow, P.sakura][Math.floor(hash2(tx, ty) * 4)]; // meadow flowers
   const g = hash2(Math.floor(x / 3), Math.floor(y / 3)) > 0.5 ? hex("#58c04c") : hex("#52b848");
   return h > 0.92 ? shade(g, 1.07) : h < 0.06 ? shade(g, 0.93) : g;
