@@ -81,14 +81,23 @@ export function buildClub(): Club {
   const n = WORLD * RES;
   const ground = new Uint32Array(n * n);
 
-  // Lawn with mowing stripes.
+  // Lawn with mowing stripes, ringed by a beach that runs into the sea.
   for (let ty = 0; ty < n; ty++)
     for (let tx = 0; tx < n; tx++) {
-      const stripe = Math.floor((tx + ty * 0.15) / 10) % 2;
-      const h = hash2(tx, ty);
-      let c = stripe ? P.grassA : P.grassB;
-      if (h > 0.93) c = shade(c, 1.08);
-      else if (h < 0.05) c = shade(c, 0.92);
+      const x = (tx + 0.5) / RES;
+      const y = (ty + 0.5) / RES;
+      const sd = coast(x, y);
+      let c: Color;
+      if (sd > 0) c = sea(x, y);
+      else if (sd > -6.5) c = beach(tx, ty, sd);
+      else {
+        const stripe = Math.floor((tx + ty * 0.15) / 10) % 2;
+        const h = hash2(tx, ty);
+        c = stripe ? P.grassA : P.grassB;
+        if (h > 0.93) c = shade(c, 1.08);
+        else if (h < 0.05) c = shade(c, 0.92);
+        if (sd > -8 && hash2(tx * 7, ty * 3) < (sd + 8) / 2) c = P.sand; // ragged lawn edge
+      }
       ground[tx + ty * n] = c;
     }
 
@@ -99,13 +108,19 @@ export function buildClub(): Club {
         if (c !== null) ground[tx + ty * n] = c;
       }
   };
-  // Dutch brick paving ("klinkers") in a herringbone-ish pattern.
+  // Grey stone flagging (ishidatami) in staggered courses.
   const bricks = (tx: number, ty: number): Color => {
-    const off = Math.floor(ty / 1) % 2 ? 1 : 0;
-    const joint = (tx + off) % 3 === 0;
-    const h = hash2(Math.floor((tx + off) / 3), ty);
-    const base = h > 0.85 ? P.brickDark : h < 0.15 ? hex("#d98262") : P.brick;
-    return joint ? shade(base, 0.85) : base;
+    const row = Math.floor(ty / 2);
+    const off = row % 2 ? 2 : 0;
+    const joint = (tx + off) % 4 === 0 || ty % 2 === 0;
+    const h = hash2(Math.floor((tx + off) / 4), row);
+    const base = h > 0.8 ? P.stoneDark : h < 0.2 ? hex("#cdc8bb") : P.stone;
+    return joint ? shade(base, 0.82) : base;
+  };
+  // Weathered boardwalk planks.
+  const planks = (tx: number, ty: number): Color => {
+    if ((tx + 4) % 8 === 0 || (tx + 4) % 8 === 7) return P.woodDark;
+    return ty % 2 === 0 ? shade(P.wood, 0.85) : hash2(tx, ty) > 0.9 ? shade(P.wood, 1.08) : P.wood;
   };
   const paving = (tx: number, ty: number): Color => {
     const c = (Math.floor(tx / 2) + Math.floor(ty / 2)) % 2 ? hex("#e7dccb") : hex("#d9ccb8");
@@ -113,20 +128,26 @@ export function buildClub(): Club {
   };
 
   // Entrance path from the south, the terrace, and the court promenade.
-  paint(58, 0, 62, 33, bricks);
+  paint(58, 7, 62, 33, bricks);
+  paint(58, 0, 62, 7, planks);
   paint(40, 18, 58, 22, bricks);
   paint(45, 32, 75, 61, paving);
   paint(4, 61, 102, 66, bricks);
   paint(99, 61, 104, 116, bricks);
   paint(4, 104, 104, 108, bricks);
 
-  // Pond with a sandy rim.
+  // Koi pond with a stone rim.
   paint(98, 14, 124, 48, (tx, ty) => {
     const x = tx / RES - 111;
     const y = ty / RES - 31;
     const d = (x * x) / (11 * 11) + (y * y) / (14 * 14) + 0.06 * Math.sin(tx * 0.3) * Math.cos(ty * 0.25);
-    if (d < 0.75) return hash2(tx, ty) > 0.97 ? P.white : d < 0.4 ? P.waterDeep : P.water;
-    if (d < 1) return P.sand;
+    if (d < 0.78) {
+      const k = hash2(Math.floor(tx / 2), Math.floor(ty / 2));
+      if (d < 0.6 && k > 0.985) return k > 0.993 ? P.white : P.orange; // koi
+      if (hash2(tx, ty) > 0.975) return P.foam;
+      return d < 0.4 ? hex("#2a9db8") : hex("#3cb8c4");
+    }
+    if (d < 1) return hash2(Math.floor(tx / 2), Math.floor(ty / 2)) > 0.5 ? P.stone : P.stoneDark;
     return null;
   });
 
@@ -137,7 +158,7 @@ export function buildClub(): Club {
   const club = M.clubhouse();
   place("clubhouse", club, 60, 40);
   // Terrace parasols.
-  const colors = [P.pink, P.teal, P.yellow, P.orange, P.purple];
+  const colors = [P.vermilion, P.sakura, P.teal, P.yellow, P.purple];
   let pi = 0;
   for (let x = 48; x <= 72; x += 6) place(`parasol${pi % 5}`, M.parasol(colors[pi % 5]), x, 54 + (pi++ % 2) * 2.5);
 
@@ -168,44 +189,49 @@ export function buildClub(): Club {
   place("scoreboard", M.scoreboard(), 71, 111);
   place("notice", M.noticeBoard(), 70, 26, 0);
 
-  // Flags, bikes, balls, benches.
-  place("flagP", M.flagpole(P.pink), 52, 24);
-  place("flagT", M.flagpole(P.teal), 55, 24);
-  place("flagY", M.flagpole(P.orange), 65, 24);
-  place("bikes", M.bikeRack(), 49, 15);
+  // Carp streamers, torii, lanterns, balls, benches.
+  place("koiA", M.koinobori([P.ink, P.vermilion, hex("#3d7fd9")]), 52, 24);
+  place("koiB", M.koinobori([P.vermilion, P.pink, P.orange]), 66, 24);
+  place("torii", M.torii(), 60, 30);
+  const lantern = M.stoneLantern();
+  for (const [x, y] of [[56.5, 12], [63.5, 12], [56.5, 20], [63.5, 20], [96, 22], [100, 44], [124, 34]] as const)
+    place("lantern", lantern, x, y);
   place("balls", M.ballPyramid(), 36, 63.5);
   place("balls", M.ballPyramid(), 104.5, 64);
   const benchB = M.bench();
   for (const x of [48, 66, 84]) place("bench", benchB, x + 5, 66.8);
   for (const y of [74, 98]) place("benchR", benchB, 101.5, y, Math.PI / 2);
 
-  // Hedges and trees around the perimeter.
-  const hedgeB = M.hedge(30);
-  for (let x = 15; x < WORLD; x += 30) {
-    if (x < 50 || x > 70) place("hedge", hedgeB, x, 2);
-    place("hedge", hedgeB, x, 125.5);
-  }
-  for (let y = 15; y < WORLD; y += 30) {
-    place("hedgeV", hedgeB, 1.5, y, Math.PI / 2);
-    place("hedgeV", hedgeB, 126.5, y, Math.PI / 2);
-  }
+  // Palms along the beach, cherry trees and pines inland.
   const occupied = (x: number, y: number) =>
+    coast(x, y) > -8 ||
     (x > 2 && x < 106 && y > 60 && y < 116) || // courts block + promenade
     (x > 43 && x < 77 && y > 12 && y < 62) || // clubhouse + terrace + entrance
     (x > 56 && x < 64 && y < 34) ||
-    (x > 96 && x < 126 && y > 12 && y < 50); // pond
-  const treeModels = Array.from({ length: 6 }, (_, i) => M.tree(100 + i));
-  const poplarModels = Array.from({ length: 3 }, (_, i) => M.poplar(200 + i));
-  for (let y = 8; y < 122; y += 7 + rng() * 3) {
-    place(`poplar${Math.floor(y) % 3}`, poplarModels[Math.floor(y) % 3], 5 + rng() * 2, y);
-    place(`poplar${Math.floor(y + 1) % 3}`, poplarModels[Math.floor(y + 1) % 3], 122 + rng() * 2, y);
+    (x > 94 && x < 126 && y > 12 && y < 50); // pond
+  const palms = Array.from({ length: 4 }, (_, i) => M.palm(200 + i));
+  const beachSpots: [number, number][] = [];
+  for (let t = 10; t < 118; t += 6 + rng() * 4) {
+    if (t < 54 || t > 66) beachSpots.push([t, 4 + rng() * 1.5]);
+    beachSpots.push([t, 123 + rng() * 1.5]);
+    if (t < 62 || t > 112) beachSpots.push([4 + rng() * 1.5, t]);
+    beachSpots.push([123 + rng() * 1.5, t]);
   }
+  beachSpots.forEach(([x, y], i) => place(`palm${i % 4}`, palms[i % 4], x, y));
+  const sakuras = Array.from({ length: 5 }, (_, i) => M.sakura(100 + i));
+  const pines = Array.from({ length: 3 }, (_, i) => M.pine(150 + i));
   for (let i = 0; i < 70; i++) {
     const x = 8 + rng() * 112;
     const y = 6 + rng() * 116;
     if (occupied(x, y)) continue;
-    const k = Math.floor(rng() * treeModels.length);
-    place(`tree${k}`, treeModels[k], x, y, Math.floor(rng() * 4) * (Math.PI / 2));
+    const yaw = Math.floor(rng() * 4) * (Math.PI / 2);
+    if (rng() < 0.6) {
+      const k = Math.floor(rng() * sakuras.length);
+      place(`sakura${k}`, sakuras[k], x, y, yaw);
+    } else {
+      const k = Math.floor(rng() * pines.length);
+      place(`pine${k}`, pines[k], x, y, yaw);
+    }
   }
   for (let i = 0; i < 40; i++) {
     const x = 8 + rng() * 112;
@@ -218,9 +244,16 @@ export function buildClub(): Club {
   // Flower beds along the terrace.
   for (let x = 46; x <= 74; x += 4) place(`bed${x % 3}`, M.bush(400 + (x % 3), true), x, 61.6);
 
-  // A windmill on the polder, visible from low camera angles.
-  place("windmill", M.windmill(), -45, 175, 0, false);
-  place("windmill", M.windmill(), 190, -30, Math.PI / 3, false);
+  // Out at sea: a torii standing in the water at the end of the pier, palms
+  // on the neighbouring islets and a volcano on the horizon.
+  place("torii", M.torii(), 60, -34, 0, false);
+  place("volcano", M.volcano(), VOLCANO[0], VOLCANO[1], 0, false);
+  ISLETS.forEach(([x, y, r], i) => {
+    for (let j = 0; j < Math.min(4, Math.floor(r / 6)); j++) {
+      const a = j * 2.4 + i;
+      place(`palm${(i + j) % 4}`, palms[(i + j) % 4], x + Math.cos(a) * r * 0.35, y + Math.sin(a) * r * 0.35, 0, false);
+    }
+  });
 
   bakeShadows(ground, n, placed);
 
@@ -238,8 +271,8 @@ export function buildClub(): Club {
       title: "CLUBHOUSE",
       subtitle: "YOUR RATING",
       rect: [48, 30, 72, 48],
-      anchor: [60, 40, 13],
-      view: { x: 60, y: 42, z: 4, yaw: Math.PI - 0.55, viewHalf: 11 },
+      anchor: [60, 40, 15],
+      view: { x: 60, y: 42, z: 6.5, yaw: Math.PI - 0.55, viewHalf: 13 },
     },
     {
       id: "friends",
@@ -260,7 +293,7 @@ export function buildClub(): Club {
   ];
 
   return {
-    ground: { size: WORLD, res: RES, n, tex: ground, outside: polder },
+    ground: { size: WORLD, res: RES, n, tex: ground, outside: sea },
     stacks: placed.map((p) => p.inst),
     zones,
     courts,
@@ -338,21 +371,55 @@ function bakeShadows(g: Uint32Array, n: number, placed: Placed[]): void {
   for (let i = 0; i < n * n; i++) if (mask[i]) g[i] = mix(shade(g[i], 0.72), tint, 0.12);
 }
 
-// Endless Dutch polder outside the club: meadows, tulip fields and ditches.
-function polder(x: number, y: number): Color {
-  const fx = Math.floor(x / 46);
-  const fy = Math.floor(y / 30);
-  const lx = x - fx * 46;
-  const ly = y - fy * 30;
-  if (lx < 1.5 || ly < 1.2) return P.water;
-  const h = hash2(fx + 1000, fy - 1000);
-  if (h > 0.8) {
-    // Tulip field rows.
-    const tulips = [P.pink, P.yellow, hex("#ff4d4d"), P.purple, P.white, P.orange];
-    const row = Math.floor(lx / 3);
-    if (lx - row * 3 < 0.6) return P.grassDark;
-    return tulips[Math.floor(h * 977 + row / 6) % tulips.length];
+// Signed distance (m) to the island's coastline: a rounded square that fills
+// the club grounds, roughened a little. Negative is land.
+function coast(x: number, y: number): number {
+  const qx = Math.abs(x - WORLD / 2) - (WORLD / 2 - 14);
+  const qy = Math.abs(y - WORLD / 2) - (WORLD / 2 - 14);
+  const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 14;
+  return sd + 0.9 * Math.sin(x * 0.21 + y * 0.07) + 0.6 * Math.sin(y * 0.33 - x * 0.11);
+}
+
+// Neighbouring islets [x, y, radius] and the volcano island.
+const ISLETS: [number, number, number][] = [
+  [-95, -55, 26],
+  [235, 40, 20],
+  [190, -110, 32],
+  [-80, 175, 16],
+];
+const VOLCANO: [number, number] = [20, 360];
+
+function landDist(x: number, y: number): number {
+  let d = coast(x, y);
+  for (const [ix, iy, r] of ISLETS) d = Math.min(d, Math.hypot(x - ix, y - iy) - r + 2 * Math.sin(Math.atan2(y - iy, x - ix) * 5));
+  return Math.min(d, Math.hypot(x - VOLCANO[0], y - VOLCANO[1]) - 130);
+}
+
+function beach(tx: number, ty: number, sd: number): Color {
+  if (sd > -0.8) return hash2(tx, ty) > 0.4 ? P.foam : P.seaShallow; // surf line
+  const h = hash2(tx * 3, ty * 5);
+  const c = sd > -2.2 ? hex("#e8cf98") : P.sand; // wet sand
+  return h > 0.96 ? P.white : h < 0.05 ? shade(c, 0.93) : c;
+}
+
+// The endless sea: turquoise shallows around every island, deep blue beyond,
+// with little wave crests; plus the islets themselves and the club's pier.
+function sea(x: number, y: number): Color {
+  if (x > 58 && x < 62 && y > -30 && y < 1) {
+    const tx = Math.floor(x * RES);
+    if ((tx + 4) % 8 === 0 || (tx + 4) % 8 === 7) return P.woodDark;
+    return Math.floor(y * RES) % 2 === 0 ? shade(P.wood, 0.85) : P.wood;
   }
-  const meadow = h > 0.4 ? hex("#62c255") : h > 0.15 ? hex("#74c95a") : hex("#8acb5e");
-  return hash2(Math.floor(x * 2), Math.floor(y * 2)) > 0.9 ? shade(meadow, 0.94) : meadow;
+  const d = landDist(x, y);
+  if (d < -3) {
+    // Islet interiors: jungle green, sandy rims.
+    return d < -6 ? (hash2(Math.floor(x / 9), Math.floor(y / 9)) > 0.5 ? hex("#3fae4a") : hex("#38a347")) : P.sand;
+  }
+  if (d < 0) return P.sand;
+  if (d < 0.9) return P.foam;
+  const crest = hash2(Math.floor(x * 0.7), Math.floor(y * 2.2)) > 0.985 && d > 4;
+  if (crest) return P.foam;
+  if (d < 6) return mix(P.seaShallow, P.seaMid, d / 6);
+  if (d < 26) return mix(P.seaMid, P.seaDeep, (d - 6) / 20);
+  return P.seaDeep;
 }

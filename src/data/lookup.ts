@@ -6,8 +6,8 @@ import type { ApiError, PublicProfile, SearchHit } from "./api.ts";
 import { type LevelChange, type LevelLog, recordLevels, toDataset } from "./public.ts";
 import type { Dataset } from "./types.ts";
 
-/** Lookup Worker base URL; empty disables the lookup. Dev defaults to `wrangler dev`. */
-export const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8787" : "")).replace(/\/+$/, "");
+/** Lookup Worker base URL; empty (no VITE_API_URL) disables the lookup, so the site shows only data.json. */
+export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 export const MAX_FRIENDS = 8;
 const MEMBER_ID = /^\d{4,12}$/;
 const PICKS_KEY = "knltbae.picks";

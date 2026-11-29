@@ -19,7 +19,7 @@ Two ways to fill the club:
 npm install
 npm run dev            # http://localhost:5173 (add ?debug for render stats)
 npm run sample-data    # regenerate fictional data in public/data/data.json
-npm run worker:dev     # lookup Worker on http://localhost:8787 (dev site uses it)
+npm run worker:dev     # lookup Worker on http://localhost:8787 (run the site with VITE_API_URL=http://localhost:8787 to use it)
 npm test               # check the scraper merge, toernooi.nl parsers, lookup mapping
 npm run build          # typecheck + production build into dist/
 ```
@@ -32,7 +32,7 @@ Everything is drawn by a small software renderer into a low-res framebuffer
 - **Ground pass** (`renderer.ts`): every pixel casts a ray onto the ground
   plane and samples a procedurally painted texture (lawn, courts, paths, pond),
   with baked object shadows, moving cloud shadows and distance haze. Outside
-  the club it switches to an endless procedural polder.
+  the club it switches to an endless procedural sea with islets.
 - **Sprite stacks** (`voxel.ts`, `world/models.ts`): objects are built as voxel
   grids, baked into per-layer textures with lighting, and drawn layer by
   layer. Each layer is ray-intersected per pixel, so the stacks hold up in
