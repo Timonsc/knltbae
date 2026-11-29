@@ -1,0 +1,63 @@
+name: Scrape & deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */4 * * *" # every 4 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CREDENTIALS: ${{ secrets.KNLTB_USERNAME != '' && secrets.KNLTB_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Fetch previously published data (keeps rating history)
+        run: curl -fsSL "${{ steps.pages.outputs.base_url }}/data/data.json" -o previous.json || echo "no previous data"
+
+      - name: Scrape Mijn KNLTB
+        if: env.HAS_CREDENTIALS == 'true'
+        env:
+          KNLTB_USERNAME: ${{ secrets.KNLTB_USERNAME }}
+          KNLTB_PASSWORD: ${{ secrets.KNLTB_PASSWORD }}
+          KNLTB_ME: ${{ vars.KNLTB_ME }}
+          KNLTB_FRIENDS: ${{ vars.KNLTB_FRIENDS }}
+          PREVIOUS_DATA: previous.json
+        run: |
+          npx playwright install --with-deps chromium
+          npm run scrape -- public/data/data.json
+
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
