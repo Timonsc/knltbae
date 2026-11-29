@@ -145,10 +145,9 @@ export class Actors {
       const inst: StackInstance = {
         model,
         x: -100 + rng() * 330,
-        y: -60 + rng() * 250,
+        y: -110 + rng() * 330,
         z: 30 + rng() * 14,
         yaw: 0,
-        opacity: 0.62,
       };
       this.clouds.push({ inst, speed: 1.2 + rng() * 1.2 });
     }

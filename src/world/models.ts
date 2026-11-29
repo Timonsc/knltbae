@@ -112,6 +112,27 @@ export function bush(seed: number, flowers = false): Built {
   return { vm, voxel: 0.3, ao: 0.3 };
 }
 
+// Clipped hedge along x, `len` meters long.
+export function hedge(len: number): Built {
+  const n = Math.round(len / 0.5);
+  const vm = new VoxelModel(n, 3, 3);
+  vm.box(0, 0, 0, n - 1, 2, 2, (x, y, z) => (hash2(x * 3 + z, y * 5) > 0.75 ? P.leafLight : jitter(P.leafDark, x, y, z)));
+  return { vm, voxel: 0.5, ao: 0.3 };
+}
+
+// A cluster of weathered boulders.
+export function rock(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(12, 12, 7);
+  for (let i = 0; i < 3; i++) {
+    const rad = 2 + r() * 2.2;
+    vm.ellipsoid(6 + (r() - 0.5) * 5, 6 + (r() - 0.5) * 5, rad * 0.5, rad, rad * (0.7 + r() * 0.4), rad * 0.9, (x, y, z) =>
+      hash2(x * 5 + z, y * 3) > 0.85 ? hex("#6f8a5a") : jitter(z > 2 ? P.stone : P.stoneDark, x, y, z, 0.1),
+    );
+  }
+  return { vm, voxel: 0.35, ao: 0.3 };
+}
+
 // Island clubhouse: white plaster and dark timber under a tiled hip roof
 // with upturned eaves, a giant tennis ball on the ridge.
 export function clubhouse(): Built {
@@ -370,6 +391,22 @@ export function torii(): Built {
   vm.box(0, 0, 23, 1, 3, 23, P.ink);
   vm.box(W - 2, 0, 23, W - 1, 3, 23, P.ink);
   return { vm, voxel: 0.3, ao: 0.1 };
+}
+
+// A jungle-covered hill for the small islands on the horizon.
+export function isletHill(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(24, 24, 14);
+  const peaks = 2 + Math.floor(r() * 2);
+  for (let i = 0; i < peaks; i++) {
+    const rad = 7 + r() * 4;
+    vm.ellipsoid(12 + (r() - 0.5) * 8, 12 + (r() - 0.5) * 8, 0, rad, rad, 7 + r() * 7, (x, y, z) => {
+      const h = hash2(x * 7 + z, y * 5 - z);
+      if (z > 8 && h > 0.7) return hex("#8a9a7a"); // bare rock near the top
+      return h > 0.75 ? hex("#3fae4a") : h < 0.2 ? hex("#2a8044") : hex("#33964a");
+    });
+  }
+  return { vm, voxel: 1.6, ao: 0.2 };
 }
 
 // Snow-capped volcano on the horizon (only seen from low camera angles).
