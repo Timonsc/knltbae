@@ -17,9 +17,10 @@ const C = {
   hair: hex("#6b3a2c"),
   hairHi: hex("#a0614a"),
   hairDk: hex("#46241c"),
-  iris0: hex("#3a2a2a"),
-  iris1: hex("#6a5048"),
-  iris2: hex("#9a8070"),
+  iris0: hex("#3d1f1a"),
+  iris1: hex("#7a4128"),
+  iris2: hex("#c07a3e"),
+  pupil: hex("#1c1018"),
   white: hex("#ffffff"),
   blouse: hex("#fbfbf6"),
   blouse2: hex("#e2e3ea"),
@@ -121,11 +122,11 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 function hairBack(p: Pose): Pix {
   // Long straight hair falling behind the shoulders, tips swaying.
   const g = new Pix();
-  g.ellipse(32, 21, 15, 14.5, C.hair);
-  g.rows(20, 68, (y) => {
-    const t = (y - 20) / 48;
+  g.ellipse(32, 17, 12.5, 12, C.hair);
+  g.rows(17, 68, (y) => {
+    const t = (y - 17) / 51;
     const drift = p.sway * t * t * 2;
-    return [lerp(17, 14, Math.sin(t * Math.PI * 0.7)) + drift, lerp(47, 50, Math.sin(t * Math.PI * 0.7)) + drift];
+    return [lerp(19.5, 17, Math.sin(t * Math.PI * 0.7)) + drift, lerp(44.5, 47, Math.sin(t * Math.PI * 0.7)) + drift];
   }, (x, y) => {
     if (y > 62 && (x * 7) % 9 < (y - 62) * 1.6) return 0;
     return (x + Math.floor(y / 7)) % 6 === 0 ? C.hairDk : C.hair;
@@ -135,58 +136,59 @@ function hairBack(p: Pose): Pix {
 
 function body(): Pix {
   const g = new Pix();
-  // Neck and the open collarbone area.
-  g.rect(28, 30, 36, 42, C.skin);
-  g.rect(28, 30, 29, 40, C.skin2);
-  // Loose blouse: dropped shoulders, full bust, bloused over the waist.
-  g.rows(40, 64, (y) => {
-    if (y < 45) {
-      const t = (y - 40) / 5;
-      return [lerp(22, 17, Math.sqrt(t)), lerp(42, 47, Math.sqrt(t))];
+  // Slender neck and the open collarbone area.
+  g.rect(29, 27, 34, 40, C.skin);
+  g.rect(29, 27, 29, 38, C.skin2);
+  g.rect(30, 30, 33, 30, C.skin2); // shadow under the chin
+  // Loose blouse: soft shoulders, a long torso tucked in at a slim waist.
+  g.rows(37, 63, (y) => {
+    if (y < 41) {
+      const t = (y - 37) / 4;
+      return [lerp(24, 20, Math.sqrt(t)), lerp(40, 44, Math.sqrt(t))];
     }
-    if (y < 57) return [18, 46];
-    if (y < 62) return [lerp(19, 23, (y - 57) / 5), lerp(45, 41, (y - 57) / 5)];
-    return [23, 41];
+    if (y < 53) return [20, 44];
+    if (y < 60) return [lerp(20.5, 25, (y - 53) / 7), lerp(43.5, 39, (y - 53) / 7)];
+    return [25, 39];
   }, (x, y) => {
     // Wide boat neckline.
-    const neck = 2.6 * Math.sqrt(Math.max(0, 1 - ((x - 32) / 9) ** 2));
-    if (y < 41 + neck && Math.abs(x - 32) < 9) return C.skin;
+    const neck = 2.4 * Math.sqrt(Math.max(0, 1 - ((x - 32) / 8) ** 2));
+    if (y < 38 + neck && Math.abs(x - 32) < 8) return C.skin;
     if (y > 59 && (x + y) % 5 === 0) return C.blouse3; // gathered folds at the tuck
-    return x < 19 ? C.blouse2 : C.blouse;
+    return x < 22 ? C.blouse2 : C.blouse;
   });
   // Bust: soft volume under the blouse.
-  for (const cx of [24.8, 39.2]) {
+  for (const cx of [26.6, 37.4]) {
     const side = cx < 32 ? -1 : 1;
-    g.ellipse(cx, 51.5, 8.2, 7.2, (x, y) => {
-      const dx = (x + 0.5 - cx) / 8.2;
-      const dy = (y + 0.5 - 51.5) / 7.2;
+    g.ellipse(cx, 47.5, 6.6, 6, (x, y) => {
+      const dx = (x + 0.5 - cx) / 6.6;
+      const dy = (y + 0.5 - 47.5) / 6;
       const r = Math.sqrt(dx * dx + dy * dy);
       if (dy > 0.4 && r > 0.72) return C.blouse3;
       if (dy > 0.1 && r > 0.6) return C.blouse2;
       if (dx * side > 0.75) return C.blouse2;
-      return x < 19 ? C.blouse2 : C.blouse;
+      return x < 22 ? C.blouse2 : C.blouse;
     });
   }
-  g.rect(32, 48, 32, 50, C.blouse2);
+  g.rect(32, 45, 32, 46, C.blouse2);
   // Collarbones.
-  g.rect(25, 41, 28, 41, C.skin2);
-  g.rect(36, 41, 39, 41, C.skin2);
-  // High-waisted midi skirt over full hips, with two zip pockets and a drape.
+  g.rect(26, 38, 29, 38, C.skin2);
+  g.rect(35, 38, 38, 38, C.skin2);
+  // High-waisted midi skirt over the hips, with two zip pockets and a drape.
   g.rows(62, 95, (y) => {
     const t = Math.min(1, (y - 62) / 12);
     const hip = Math.sin(t * Math.PI / 2);
-    const taper = y > 76 ? (y - 76) * 0.08 : 0;
-    return [lerp(23, 15, hip) + taper, lerp(41, 49, hip) - taper];
+    const taper = y > 76 ? (y - 76) * 0.12 : 0;
+    return [lerp(25, 18.5, hip) + taper, lerp(39, 45.5, hip) - taper];
   }, (x, y) => {
     if (y <= 63) return C.skirt2; // waistband
-    if (x < 19) return C.skirt2;
-    if (x > 45) return C.skirt3;
-    if (Math.abs(x - 32) < 1 && y > 84) return C.skirt2; // front slit
+    if (x < 21) return C.skirt2;
+    if (x > 43) return C.skirt3;
+    if (Math.abs(x - 32) < 1 && y > 82) return C.skirt2; // front slit
     // One soft drape fold across the front.
-    if (Math.abs(x - 32) < 8 && y === Math.round(72 + Math.abs(x - 32) * 0.3)) return C.skirt2;
+    if (Math.abs(x - 32) < 7 && y === Math.round(73 + Math.abs(x - 32) * 0.3)) return C.skirt2;
     return C.skirt;
   });
-  for (const [x0, x1] of [[21, 28], [36, 43]]) {
+  for (const [x0, x1] of [[23, 29], [35, 41]]) {
     for (let x = x0; x <= x1; x++) g.set(x, 66 + Math.round(((x - x0) / (x1 - x0)) * (x0 < 32 ? -1 : 1) + (x0 < 32 ? 1 : 0)), C.zip);
     g.set(x0 < 32 ? x1 : x0, 68, C.zip); // zip pull
   }
@@ -196,34 +198,34 @@ function body(): Pix {
 // Arms hang relaxed at her sides in 3/4 sleeves.
 function arm(side: -1 | 1, racket: boolean): Pix {
   const g = new Pix();
-  const sx = 32 + side * 15;
-  const ex = 32 + side * 19;
-  const hx = 32 + side * 19.5;
-  g.stroke(sx, 45, ex, 60, 3.6, 3.2, (x) => (side < 0 && x < sx - 1 ? C.blouse2 : C.blouse));
-  g.stroke(ex, 59, ex, 62, 3.4, 3.4, C.blouse); // cuff
-  g.stroke(ex, 62.5, hx, 72, 2.2, 2, C.skin);
-  g.stroke(ex + side, 64, hx + side, 71, 0.6, 0.6, C.skin2);
+  const sx = 32 + side * 12.5;
+  const ex = 32 + side * 15.5;
+  const hx = 32 + side * 16;
+  g.stroke(sx, 42, ex, 57, 3.1, 2.8, (x) => (side < 0 && x < sx - 1 ? C.blouse2 : C.blouse));
+  g.stroke(ex, 56, ex, 59, 3, 3, C.blouse); // cuff
+  g.stroke(ex, 59.5, hx, 70, 1.9, 1.6, C.skin);
+  g.stroke(ex + side, 61, hx + side, 69, 0.5, 0.5, C.skin2);
   if (racket) {
     // Racket held loosely by the grip, head down beside her leg.
-    g.stroke(hx + 0.5, 73, hx + 1.5, 80, 1, 1, (x, y) => ((x + y) % 3 === 0 ? C.gripDk : C.grip));
-    g.stroke(hx + 1.5, 80, hx + 2, 83, 0.8, 0.8, C.frame);
-    g.ellipse(hx + 2.5, 90, 5.5, 7.5, (x, y) => (x % 2 === 0 || y % 2 === 0 ? C.strings : C.stringsGap));
-    g.ring(hx + 2.5, 90, 5.5, 7.5, 1.3, C.frame);
-    g.ring(hx + 2.5, 90, 5.5, 7.5, 0.5, C.frameDk);
+    g.stroke(hx + 0.5, 71, hx + 1.5, 78, 1, 1, (x, y) => ((x + y) % 3 === 0 ? C.gripDk : C.grip));
+    g.stroke(hx + 1.5, 78, hx + 2, 81, 0.8, 0.8, C.frame);
+    g.ellipse(hx + 2.5, 88, 5.5, 7.5, (x, y) => (x % 2 === 0 || y % 2 === 0 ? C.strings : C.stringsGap));
+    g.ring(hx + 2.5, 88, 5.5, 7.5, 1.3, C.frame);
+    g.ring(hx + 2.5, 88, 5.5, 7.5, 0.5, C.frameDk);
   }
-  g.ellipse(hx, 73.5, 2.6, 2.8, C.skin);
-  g.rect(Math.round(hx) - 1, 75, Math.round(hx) + 1, 76, C.skin2); // curled fingers
+  g.ellipse(hx, 71, 2.2, 2.6, C.skin);
+  g.rect(Math.round(hx) - 1, 72, Math.round(hx) + 1, 73, C.skin2); // curled fingers
   return g.outline(C.ink);
 }
 
 function head(): Pix {
   const g = new Pix();
-  g.rows(10, 36, (y) => {
+  g.rows(8, 31, (y) => {
     let hw: number;
-    if (y <= 26) hw = 10.4 * Math.sqrt(Math.max(0, 1 - ((y - 23) / 13) ** 2));
-    else hw = lerp(10, 2.2, ((y - 26) / 10) ** 1.2);
+    if (y <= 22) hw = 8.8 * Math.sqrt(Math.max(0, 1 - ((y - 19.5) / 11.5) ** 2));
+    else hw = lerp(8.4, 1.8, ((y - 22) / 9) ** 1.25);
     return [32 - hw, 31 + hw];
-  }, (x, y) => (y > 31 && x < 29 ? C.skin2 : C.skin));
+  }, (x, y) => (y > 27 && x < 29 ? C.skin2 : C.skin));
   return g.outline(C.ink);
 }
 
@@ -231,106 +233,116 @@ function hairFront(p: Pose): Pix {
   const g = new Pix();
   const sw = p.sway * 0.5;
   // Crown with a little tuft on top.
-  g.ellipse(32, 19, 13.6, 11.5, (_x, y) => (y <= 17 ? C.hair : 0));
-  g.stroke(30, 8, 27, 4, 1.6, 0.8, C.hair);
+  g.ellipse(32, 16, 11.4, 10, (_x, y) => (y <= 14 ? C.hair : 0));
+  g.stroke(30, 6, 27, 2, 1.4, 0.7, C.hair);
   // Long bangs parted off-centre, swept out to both sides of the face.
-  for (let x = 19; x <= 45; x++) {
+  for (let x = 22; x <= 42; x++) {
     const u = x - 29; // the part
-    const l = u < 0 ? 2 + -u * 0.9 : 1 + u * 0.55;
-    for (let y = 16; y < 16 + l; y++) {
-      if (u > 2 && u < 9 && y > 18) continue; // forehead peeks through
-      const strand = Math.round(u * 0.7 + (y - 16) * (u < 0 ? -1 : 1)) % 5 === 0;
+    const l = u < 0 ? 2 + -u * 0.8 : 1 + u * 0.5;
+    for (let y = 13; y < 13 + l; y++) {
+      if (u > 1 && u < 8 && y > 15) continue; // forehead peeks through
+      const strand = Math.round(u * 0.7 + (y - 13) * (u < 0 ? -1 : 1)) % 5 === 0;
       g.set(x, y, strand ? C.hairDk : C.hair);
     }
   }
   // Long locks framing the face down to the chest.
-  g.rows(16, 50, (y) => {
-    const t = (y - 16) / 34;
-    return [lerp(18.5, 17.5, t) + sw * t, lerp(23, 20, t) + sw * t];
-  }, (x, y) => (x === Math.round(20 - (y - 16) / 34) && y < 40 ? C.hairHi : C.hair));
-  g.rows(16, 50, (y) => {
-    const t = (y - 16) / 34;
-    return [lerp(41, 44, t) + sw * t, lerp(45.5, 46.5, t) + sw * t];
-  }, (x) => (x === 44 ? C.hairDk : C.hair));
+  g.rows(13, 50, (y) => {
+    const t = (y - 13) / 37;
+    return [lerp(21, 19.5, t) + sw * t, lerp(24, 22.5, t) + sw * t];
+  }, (x, y) => (x === Math.round(22 - (y - 13) / 37) && y < 40 ? C.hairHi : C.hair));
+  g.rows(13, 50, (y) => {
+    const t = (y - 13) / 37;
+    return [lerp(40, 42, t) + sw * t, lerp(43, 44.5, t) + sw * t];
+  }, (x) => (x === 42 ? C.hairDk : C.hair));
   // Glossy highlight band.
-  for (let x = 22; x <= 42; x++) {
+  for (let x = 24; x <= 40; x++) {
     if (x % 5 === 1) continue;
-    const y = 12 + Math.round(((x - 32) / 10) ** 2 * 2);
+    const y = 10 + Math.round(((x - 32) / 8) ** 2 * 2);
     g.set(x, y, C.hairHi);
   }
   return g.outline(C.ink);
 }
 
 function face(g: Pix, p: Pose): void {
+  // Eyes are 5 px wide: sclera corners, a 3 px iris with a dark pupil and a
+  // catchlight, under a heavy lash line that flicks out at the outer corner.
+  const ey = 20; // lash line row
   const eye = (x0: number, right: boolean, closed: boolean) => {
-    const out = right ? x0 + 6 : x0; // outer corner
-    const o = right ? 1 : -1;
+    const out = right ? x0 + 5 : x0 - 1; // just past the outer corner
     if (closed) {
       if (p.mood === "wink" && right) {
-        g.set(x0, 26, C.ink);
-        g.set(x0 + 1, 25, C.ink);
-        g.rect(x0 + 2, 24, x0 + 4, 24, C.ink);
-        g.set(x0 + 5, 25, C.ink);
-        g.set(x0 + 6, 26, C.ink);
+        g.set(x0, ey + 4, C.ink);
+        g.rect(x0 + 1, ey + 3, x0 + 3, ey + 3, C.ink);
+        g.set(x0 + 4, ey + 4, C.ink);
       } else {
         // Content, gently closed eyes.
-        g.rect(x0 + 1, 26, x0 + 5, 26, C.ink);
-        g.set(x0, 25, C.ink);
-        g.set(x0 + 6, 25, C.ink);
-        g.set(out + o, 24, C.ink);
+        g.rect(x0 + 1, ey + 4, x0 + 3, ey + 4, C.ink);
+        g.set(x0, ey + 3, C.ink);
+        g.set(x0 + 4, ey + 3, C.ink);
+        g.set(out, ey + 2, C.lash);
       }
       return;
     }
     const wow = p.mood === "wow";
-    const lid = wow ? 22 : 23;
-    g.rect(x0 + 1, lid, x0 + 5, 27, C.white);
-    const cx = x0 + 3.5;
-    g.ellipse(cx, 25.3, wow ? 2.1 : 2.4, wow ? 2.8 : 3, (_x, y) => (y < lid ? 0 : y <= lid + 1 ? C.iris0 : y <= 25 ? C.iris1 : C.iris2));
-    g.ellipse(cx, 25.2, wow ? 0.8 : 1, wow ? 1 : 1.2, (_x, y) => (y < lid ? 0 : C.iris0));
-    g.set(x0 + 2, lid + 1, C.white);
-    // Lid line with a soft outer lash.
-    g.rect(x0, lid - 1, x0 + 6, lid - 1, C.ink);
-    g.rect(x0 + 1, lid, x0 + 5, lid, p.mood === "sad" ? C.ink : C.iris0);
-    g.set(out, lid, C.ink);
-    g.set(out + o, lid - 2, C.ink);
-    // Lower lid hint.
-    g.rect(x0 + 2, 28, x0 + 4, 28, C.lash);
+    const top = wow ? ey : ey + 1;
+    const inner = right ? x0 : x0 + 4;
+    const outer = right ? x0 + 4 : x0;
+    const bot = ey + 4; // bottom iris row
+    // Iris: lid shadow, mid tone, warm amber at the bottom; 2 px pupil.
+    g.rect(x0 + 1, top, x0 + 3, bot, C.iris1);
+    g.rect(x0 + 1, top, x0 + 3, top, C.iris0);
+    g.rect(x0 + 1, bot, x0 + 3, bot, C.iris2);
+    g.rect(x0 + 2, bot - 2, x0 + 2, bot - 1, C.pupil);
+    g.set(right ? x0 + 1 : x0 + 3, bot - 2, C.white); // catchlight
+    // Sclera only in the lower corners, so the eye reads almond-shaped.
+    g.rect(inner, bot - 2, inner, bot, C.white);
+    g.rect(outer, bot - 1, outer, bot, C.white);
+    // Lash line: heavier above and down the outer corner, flicking out.
+    g.rect(x0, top - 1, x0 + 4, top - 1, C.ink);
+    g.rect(outer, top, outer, bot - 2, C.ink);
+    g.rect(inner, top, inner, bot - 3, C.lash);
+    g.set(out, top - 1, C.ink);
+    g.set(out + (right ? 1 : -1), top - 2, C.ink);
+    if (p.mood === "sad") g.set(inner, top - 2, C.ink);
+    // Lower lash hint.
+    g.rect(x0 + 1, bot + 1, x0 + 3, bot + 1, C.lash);
   };
-  eye(23, false, p.blink);
-  eye(35, true, p.blink || p.mood === "wink");
+  eye(25, false, p.blink);
+  eye(34, true, p.blink || p.mood === "wink");
   // Soft, relaxed brows.
-  const by = p.mood === "wow" ? 17 : 19;
+  const by = p.mood === "wow" ? 15 : 17;
   if (p.mood === "sad") {
-    g.rect(24, 19, 26, 19, C.hairDk);
-    g.rect(27, 18, 28, 18, C.hairDk);
-    g.rect(36, 18, 37, 18, C.hairDk);
-    g.rect(38, 19, 40, 19, C.hairDk);
+    g.rect(25, 17, 26, 17, C.hairDk);
+    g.rect(27, 16, 28, 16, C.hairDk);
+    g.rect(35, 16, 36, 16, C.hairDk);
+    g.rect(37, 17, 38, 17, C.hairDk);
   } else {
     g.rect(25, by, 28, by, C.hairDk);
-    g.rect(36, by, 39, by, C.hairDk);
+    g.set(24, by + 1, C.hairDk);
+    g.rect(35, by, 38, by, C.hairDk);
+    g.set(39, by + 1, C.hairDk);
   }
-  // Nose and the faintest blush.
-  g.set(32, 29, C.skin3);
-  g.set(33, 30, C.skin2);
-  g.rect(24, 29, 25, 29, C.blush);
-  g.rect(39, 29, 40, 29, C.blush);
+  // Nose and a soft blush.
+  g.set(32, 25, C.skin3);
+  g.rect(24, 26, 25, 26, C.blush);
+  g.rect(38, 26, 39, 26, C.blush);
   // Mouth.
   if (p.mood === "wow") {
-    g.rect(31, 32, 33, 34, C.mouth);
-    g.rect(31, 34, 33, 34, C.tongue);
+    g.rect(31, 27, 32, 29, C.mouth);
+    g.rect(31, 29, 32, 29, C.tongue);
   } else if (p.talk) {
-    g.rect(30, 32, 34, 33, C.mouth);
-    g.rect(31, 33, 33, 33, C.tongue);
-    g.rect(31, 34, 33, 34, C.lip2);
+    g.rect(30, 27, 33, 28, C.mouth);
+    g.rect(31, 28, 32, 28, C.tongue);
+    g.rect(31, 29, 32, 29, C.lip2);
   } else if (p.mood === "sad") {
-    g.rect(31, 32, 33, 32, C.lip);
-    g.set(30, 33, C.lip);
-    g.set(34, 33, C.lip);
+    g.rect(31, 28, 32, 28, C.lip);
+    g.set(30, 29, C.lip);
+    g.set(33, 29, C.lip);
   } else {
     // A calm, warm smile.
-    g.set(30, 32, C.lip);
-    g.rect(31, 33, 33, 33, C.lip);
-    g.set(34, 32, C.lip);
+    g.set(30, 27, C.lip);
+    g.rect(31, 28, 32, 28, C.lip);
+    g.set(33, 27, C.lip);
   }
 }
 
