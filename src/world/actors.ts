@@ -124,7 +124,7 @@ export class Actors {
   rallies: Rally[] = [];
   clouds: { inst: StackInstance; speed: number }[] = [];
   bouncers: Bouncer[] = [];
-  idlers: { inst: StackInstance; frames: StackModel[]; phase: number }[] = [];
+  idlers: { inst: StackInstance; caster: ShadowCaster; frames: StackModel[]; phase: number }[] = [];
   stacks: StackInstance[] = [];
   balls: Ball[] = [];
   casters: ShadowCaster[] = [];
@@ -152,16 +152,7 @@ export class Actors {
       };
       this.clouds.push({ inst, speed: 1.2 + rng() * 1.2 });
     }
-    // Friends hanging out on the terrace, one per parasol.
-    for (let i = 0; i < Math.min(friendCount, 5); i++) {
-      const frames = playerFrames(OUTFITS[(i + 3) % OUTFITS.length]);
-      const x = 48 + i * 6 + 1.5;
-      const y = 54 + (i % 2) * 2.5 - 0.4;
-      const inst: StackInstance = { model: frames[0], x, y, z: 0, yaw: -Math.PI / 2 };
-      this.idlers.push({ inst, frames, phase: rng() * 6 });
-      this.stacks.push(inst);
-      this.casters.push({ x, y, r: 0.45, strength: 0.6 });
-    }
+    this.setFriendCount(friendCount);
     // Giant bouncy tennis balls on the lawn, because why not.
     for (const [x, y, hgt] of [[30, 30, 3], [86, 50, 2.4], [24, 112, 2.8], [112, 112, 3.2]] as const) {
       const ball: Ball = { x, y, z: 0, r: 0.8, color: P.ball, shine: hex("#f4ffb0") };
@@ -169,6 +160,25 @@ export class Actors {
       this.bouncers.push({ ball, shadow, phase: rng() * 10, height: hgt });
       this.balls.push(ball);
       this.casters.push(shadow);
+    }
+  }
+
+  /** Friends hanging out on the terrace, one per parasol (up to 5). */
+  setFriendCount(friendCount: number): void {
+    const n = Math.max(0, Math.min(friendCount, 5));
+    for (const idler of this.idlers.splice(n)) {
+      this.stacks.splice(this.stacks.indexOf(idler.inst), 1);
+      this.casters.splice(this.casters.indexOf(idler.caster), 1);
+    }
+    for (let i = this.idlers.length; i < n; i++) {
+      const frames = playerFrames(OUTFITS[(i + 3) % OUTFITS.length]);
+      const x = 48 + i * 6 + 1.5;
+      const y = 54 + (i % 2) * 2.5 - 0.4;
+      const inst: StackInstance = { model: frames[0], x, y, z: 0, yaw: -Math.PI / 2 };
+      const caster: ShadowCaster = { x, y, r: 0.45, strength: 0.6 };
+      this.idlers.push({ inst, caster, frames, phase: (i * 2.3) % 6 });
+      this.stacks.push(inst);
+      this.casters.push(caster);
     }
   }
 

@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "scripts", "scraper"]
+  "include": ["src", "scripts", "scraper", "worker/parse.check.ts"]
 }

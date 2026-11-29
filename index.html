@@ -21,7 +21,10 @@
         <button class="btn" data-view="2" title="Third person">3RD</button>
       </nav>
     </header>
-    <div id="updated" class="updated"></div>
+    <div class="subhud">
+      <button id="find" class="btn btn--small" title="Look up yourself and your friends on toernooi.nl" hidden>LOOK UP</button>
+      <div id="updated" class="updated"></div>
+    </div>
 
     <aside class="bae" aria-live="polite">
       <canvas id="bae-face" class="bae__face" aria-label="Your tennis bae"></canvas>
@@ -29,6 +32,7 @@
     </aside>
 
     <section id="panel" class="panel" aria-hidden="true"></section>
+    <section id="lookup" class="panel lookup" role="dialog" aria-label="Look up a player" aria-hidden="true"></section>
     <div id="debug" class="debug" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
