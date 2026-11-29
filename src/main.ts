@@ -119,7 +119,7 @@ async function main(): Promise<void> {
   const findBtn = $<HTMLButtonElement>("#find");
   const usePublic = async (picks: Picks, names?: Map<string, string>) => {
     const who = names?.get(picks.me);
-    bae.say([{ text: `${who ? `Ooh, ${firstName(who)}! ` : ""}Give me a sec, I'm peeking at the toernooi.nl scoreboard...`, mood: "wink" }], true);
+    bae.say([{ text: `${who ? `Ooh, ${firstName(who)}! ` : ""}Give me a sec, I'm peeking at the toernooi.nl scoreboard...`, mood: "sly" }], true);
     findBtn.disabled = true;
     try {
       const { data: d, changes, failed } = await loadPublic(picks);
@@ -383,7 +383,7 @@ async function main(): Promise<void> {
   else if (!ownerReal && API_URL) {
     bae.say(
       [
-        { text: "Psst! Everyone here is made up: it's a demo club. Tell me who you are and I'll fetch your real tournament results!", mood: "wink" },
+        { text: "Psst! Everyone here is made up: it's a demo club. Tell me who you are and I'll fetch your real tournament results!", mood: "sly" },
         ...(owner ? buildLines(owner) : []),
       ],
       true,

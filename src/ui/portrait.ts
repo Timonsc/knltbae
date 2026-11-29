@@ -15,38 +15,31 @@ export const W = 64 * S;
 export const H = 96 * S;
 const C = {
   ink: hex("#2b1d3a"),
-  skin: hex("#ffdcc6"),
-  skin2: hex("#f2b79c"),
+  skin: hex("#ffe2d0"),
+  skin2: hex("#f4bea4"),
   skin3: hex("#e09a82"),
-  blush: hex("#ffc2c4"),
+  blush: hex("#ffcfcf"),
   hair: hex("#6b3a2c"),
-  hairHi: hex("#a0614a"),
+  hairHi: hex("#9a5a44"),
   hairDk: hex("#46241c"),
-  iris0: hex("#3d1f1a"),
-  iris1: hex("#7a4128"),
-  iris2: hex("#c07a3e"),
-  pupil: hex("#1c1018"),
-  irisHi: hex("#e8a860"),
-  lidShade: hex("#dcd6e8"),
+  iris0: hex("#2b2230"),
+  iris1: hex("#4f4152"),
+  iris2: hex("#a08ea0"),
+  pupil: hex("#18111a"),
   white: hex("#ffffff"),
   blouse: hex("#fbfbf6"),
-  blouse2: hex("#e2e3ea"),
-  blouse3: hex("#c8cad8"),
+  blouse2: hex("#e4e4ee"),
+  blouse3: hex("#cccddc"),
   skirt: hex("#86bce8"),
   skirt2: hex("#6699cc"),
   skirt3: hex("#a8d0f2"),
   zip: hex("#4a5a78"),
-  lip: hex("#d0606e"),
+  zipHi: hex("#c8d4e4"),
+  lip: hex("#c4626e"),
   lip2: hex("#e88a92"),
   mouth: hex("#8a2a3e"),
   tongue: hex("#ff8fa6"),
   lash: hex("#6a4038"),
-  frame: hex("#ff9f1c"),
-  frameDk: hex("#d9800f"),
-  strings: hex("#fff6d8"),
-  stringsGap: hex("#bfe6ff"),
-  grip: hex("#fbfbf6"),
-  gripDk: hex("#c8cad8"),
 };
 
 // A fill: a color, or a function of the design-space pixel centre (x, y)
@@ -104,11 +97,13 @@ class Pix {
   }
   // Native pixel art: one string per row, keys map characters to colors
   // (others are transparent). `mirror` reflects it about the figure's axis.
-  sprite(x: number, y: number, art: string[], keys: Record<string, Color>, mirror = false): void {
+  // `over`, if given, restricts drawing to pixels currently of that color.
+  sprite(x: number, y: number, art: string[], keys: Record<string, Color>, mirror = false, over?: Color): void {
     art.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
         const c = keys[row[i]];
-        if (c) this.dot(mirror ? W - 1 - (x + i) : x + i, y + j, c);
+        const xn = mirror ? W - 1 - (x + i) : x + i;
+        if (c && (over === undefined || this.d[xn + (y + j) * W] === over)) this.dot(xn, y + j, c);
       }
     });
   }
@@ -144,14 +139,15 @@ const mod = (a: number, n: number) => ((a % n) + n) % n;
 function hairBack(p: Pose): Pix {
   // Long straight hair falling behind the shoulders, tips swaying.
   const g = new Pix();
-  g.ellipse(32, 17, 12.5, 12, C.hair);
-  g.rows(17, 68, (y) => {
-    const t = (y - 17) / 51;
-    const drift = p.sway * t * t * 2;
-    return [lerp(19.5, 17, Math.sin(t * Math.PI * 0.7)) + drift, lerp(44.5, 47, Math.sin(t * Math.PI * 0.7)) + drift];
+  g.ellipse(32, 11.5, 8.8, 8.2, C.hair);
+  g.rows(11, 46, (y) => {
+    const t = (y - 11) / 35;
+    const drift = p.sway * t * t * 1.5;
+    const w = Math.sin(Math.min(1, t * 1.6) * Math.PI / 2);
+    return [lerp(23.5, 19.5, w) + drift, lerp(40.5, 44.5, w) + drift];
   }, (_x, y, xn, yn) => {
-    if (y > 62 && (xn * 7) % 17 < (y - 62) * 3.2) return 0; // ragged tips
-    return mod(xn + Math.floor(yn / 7), 11) === 0 ? C.hairDk : C.hair;
+    if (y > 41 && (xn * 7) % 17 < (y - 41) * 3.4) return 0; // ragged tips
+    return mod(xn + Math.floor(yn / 9), 9) === 0 ? C.hairDk : C.hair;
   });
   return g.outline(C.ink);
 }
@@ -159,247 +155,186 @@ function hairBack(p: Pose): Pix {
 function body(): Pix {
   const g = new Pix();
   // Slender neck and the open collarbone area.
-  g.rect(29, 27, 34, 40, C.skin);
-  g.rect(29, 27, 29, 38, C.skin2);
-  g.rect(30, 30, 33, 30, C.skin2); // shadow under the chin
-  // Loose blouse: soft shoulders, a long torso tucked in at a slim waist.
-  g.rows(37, 63, (y) => {
-    if (y < 41) {
-      const t = Math.max(0, (y - 37) / 4);
-      return [lerp(24, 20, Math.sqrt(t)), lerp(40, 44, Math.sqrt(t))];
+  g.rect(30, 21, 33.5, 32, C.skin);
+  g.rect(30, 21, 30, 30, C.skin2);
+  g.rect(30.5, 23, 33, 23.5, C.skin2); // shadow under the chin
+  // Loose blouse: boat neck, dropped shoulders, bloused over a high waist.
+  g.rows(29, 61, (y) => {
+    if (y < 33) {
+      const t = Math.max(0, (y - 29) / 4);
+      return [lerp(26, 18, Math.sqrt(t)), lerp(38, 46, Math.sqrt(t))];
     }
-    if (y < 53) return [20, 44];
-    if (y < 60) return [lerp(20.5, 25, (y - 53) / 7), lerp(43.5, 39, (y - 53) / 7)];
-    return [25, 39];
-  }, (x, y, xn, yn) => {
-    // Wide boat neckline.
-    const neck = 2.4 * Math.sqrt(Math.max(0, 1 - ((x - 32) / 8) ** 2));
-    if (y < 38.5 + neck && Math.abs(x - 32) < 8) return C.skin;
-    if (y > 60 && mod(xn + yn, 7) === 0) return C.blouse3; // gathered folds at the tuck
-    return x < 22 ? C.blouse2 : C.blouse;
+    if (y < 58) return [lerp(18, 17.5, (y - 33) / 25), lerp(46, 46.5, (y - 33) / 25)];
+    const t = (y - 58) / 3;
+    return [lerp(17.5, 22, t * t), lerp(46.5, 42, t * t)];
+  }, (x, y, xn) => {
+    // Wide, shallow boat neckline.
+    const neck = 1.6 * Math.sqrt(Math.max(0, 1 - ((x - 32) / 7) ** 2));
+    if (y < 30 + neck && Math.abs(x - 32) < 7) return C.skin;
+    // Soft vertical drape from the shoulders, gathered at the tuck.
+    for (const fx of [24.5, 39.5]) if (y > 36 && xn === Math.round((fx + Math.sin(y * 0.3) * 0.4) * S)) return C.blouse2;
+    if (y > 58.5 && mod(xn, 5) === 0) return C.blouse2; // gathers at the tuck
+    if (y > 57 && y < 57.5) return C.blouse2;
+    return x < 21 ? C.blouse2 : C.blouse;
   });
-  // Bust: soft volume under the blouse.
-  for (const cx of [26.6, 37.4]) {
-    const side = cx < 32 ? -1 : 1;
-    g.ellipse(cx, 47.5, 6.6, 6, (x, y) => {
-      const dx = (x - cx) / 6.6;
-      const dy = (y - 47.5) / 6;
-      const r = Math.sqrt(dx * dx + dy * dy);
-      if (dy > 0.4 && r > 0.72) return C.blouse3;
-      if (dy > 0.1 && r > 0.6) return C.blouse2;
-      if (dx * side > 0.75) return C.blouse2;
-      return x < 22 ? C.blouse2 : C.blouse;
-    });
-  }
-  g.rect(31.5, 45, 32, 46.5, C.blouse2);
   // Collarbones: thin lines sloping up towards the shoulders.
-  for (const m of [false, true]) {
-    for (let xn = 51; xn <= 58; xn++) g.dot(m ? W - 1 - xn : xn, xn < 55 ? 76 : 77, C.skin2);
-  }
-  // High-waisted midi skirt over the hips, with two zip pockets and a drape.
-  g.rows(62, 95, (y) => {
-    const t = Math.max(0, Math.min(1, (y - 62) / 12));
+  for (const m of [false, true]) for (let xn = 52; xn <= 59; xn++) g.dot(m ? W - 1 - xn : xn, xn < 56 ? 61 : 62, C.skin2);
+  // High-waisted midi skirt: slim at the waist, straight from the hips.
+  g.rows(60, 95, (y) => {
+    const t = Math.max(0, Math.min(1, (y - 60) / 10));
     const hip = Math.sin(t * Math.PI / 2);
-    const taper = y > 76 ? (y - 76) * 0.12 : 0;
-    return [lerp(25, 18.5, hip) + taper, lerp(39, 45.5, hip) - taper];
-  }, (x, y, xn, yn) => {
-    if (y < 64) return yn === 64 * S - 1 ? C.skirt : C.skirt2; // waistband
-    if (x < 21) return C.skirt2;
+    return [lerp(22, 19.5, hip) + (y > 70 ? (y - 70) * 0.03 : 0), lerp(42, 44.5, hip) - (y > 70 ? (y - 70) * 0.03 : 0)];
+  }, (x, _y, _xn, yn) => {
+    if (x < 21.5) return C.skirt2;
     if (x > 43) return C.skirt3;
-    if (xn === W / 2 - 1 && y > 82) return C.skirt2; // front slit
-    // One soft drape fold across the front.
-    if (Math.abs(x - 32) < 7 && yn === Math.round((73.5 + Math.abs(x - 32) * 0.3) * S)) return C.skirt2;
+    // A soft drape sagging under the zip pockets.
+    for (const [y0, hw] of [[71.5, 8], [74, 7], [76.5, 5.5]]) {
+      const u = (x - 32) / hw;
+      if (Math.abs(u) < 1 && yn === Math.round((y0 + 1.6 * (1 - u * u)) * S)) return C.skirt2;
+    }
     return C.skirt;
   });
-  for (const left of [true, false]) {
-    const [x0, x1] = left ? [23, 30] : [34, 41];
-    const n = (x1 - x0) * S;
-    for (let i = 0; i < n; i++) {
-      const t = i / (n - 1);
-      g.dot(x0 * S + i, Math.round((66.5 + (left ? 1 - t : t)) * S), C.zip);
+  // Two zip pockets slanting up towards the middle, pulls at the top.
+  for (const m of [false, true]) {
+    const x0 = 21 * S;
+    const x1 = 28 * S;
+    for (let xn = x0; xn <= x1; xn++) {
+      const yn = Math.round(lerp(70, 66.5, (xn - x0) / (x1 - x0)) * S);
+      g.dot(m ? W - 1 - xn : xn, yn, C.zip);
+      if (xn % 2 === 0) g.dot(m ? W - 1 - xn : xn, yn + 1, C.zipHi);
     }
-    const px = left ? x1 * S - 1 : x0 * S; // zip pull at the inner end
-    g.dot(px, 133, C.zip);
-    g.dot(px, 134, C.zip);
-    g.dot(px, 135, C.zip);
+    for (let yn = 133; yn <= 136; yn++) g.dot(m ? W - 1 - x1 : x1, yn, yn === 136 ? C.zipHi : C.zip);
   }
   return g.outline(C.ink);
 }
 
-// Arms hang relaxed at her sides in 3/4 sleeves.
-function arm(side: -1 | 1, racket: boolean): Pix {
+// Arms hang relaxed at her sides in wide 3/4 sleeves, hands loosely curled.
+function arm(side: -1 | 1): Pix {
   const g = new Pix();
-  const sx = 32 + side * 12.5;
-  const ex = 32 + side * 15.5;
-  const hx = 32 + side * 16;
-  g.stroke(sx, 42, ex, 57, 3.1, 2.8, (x) => (side < 0 && x < sx - 1 ? C.blouse2 : C.blouse));
-  g.stroke(ex, 56, ex, 59, 3, 3, C.blouse); // cuff
-  g.stroke(ex, 59.5, hx, 70, 1.9, 1.6, C.skin);
-  g.stroke(ex + side * 1.2, 61, hx + side * 1.1, 69, 0.3, 0.3, C.skin2);
-  if (racket) {
-    // Racket held loosely by the grip, head down beside her leg.
-    g.stroke(hx + 0.5, 71, hx + 1.5, 78, 1, 1, (_x, _y, xn, yn) => (mod(xn + yn, 4) === 0 ? C.gripDk : C.grip));
-    g.stroke(hx + 1.5, 78, hx + 2, 81, 0.8, 0.8, C.frame);
-    g.ellipse(hx + 2.5, 88, 5.5, 7.5, (_x, _y, xn, yn) => (xn % 3 === 0 || yn % 3 === 0 ? C.strings : C.stringsGap));
-    g.ring(hx + 2.5, 88, 5.5, 7.5, 1.3, C.frame);
-    g.ring(hx + 2.5, 88, 5.5, 7.5, 0.5, C.frameDk);
-  }
-  g.ellipse(hx, 71, 2.2, 2.6, C.skin);
-  g.rect(Math.round(hx) - 1, 72.5, Math.round(hx) + 1, 73, C.skin2); // curled fingers
+  const at = (x: number) => 32 + side * (32 - x); // mirror helper: x given for her right (viewer's left)
+  g.stroke(at(20.5), 33, at(14.5), 66, 3.2, 3.6, (x) => (side < 0 && x < 16 ? C.blouse2 : C.blouse));
+  g.rows(66, 69, (y) => {
+    const t = (y - 66) / 3;
+    const l = lerp(10.6, 10.2, t);
+    const r = lerp(18.2, 18.6, t);
+    return side < 0 ? [l, r] : [64 - r - 1, 64 - l - 1];
+  }, (_x, y) => (y > 68.5 ? C.blouse2 : C.blouse)); // bell cuff
+  g.stroke(at(14.2), 69.5, at(12.8), 85, 1.8, 1.5, C.skin);
+  g.stroke(at(15), 71, at(13.8), 84, 0.3, 0.3, C.skin2);
+  g.ellipse(at(12.8), 87.8, 2.3, 3, C.skin);
+  g.rect(at(12.8) - 1, 89.5, at(12.8) + 0.5, 90, C.skin2); // curled fingers
+  g.dot(Math.round(at(side < 0 ? 11.2 : 14.4) * S), 179, C.skin2); // thumb crease
   return g.outline(C.ink);
 }
 
 function head(): Pix {
   const g = new Pix();
-  g.rows(8, 31, (y) => {
+  g.rows(4, 24, (y) => {
     let hw: number;
-    if (y <= 22) hw = 8.8 * Math.sqrt(Math.max(0, 1 - ((y - 19.5) / 11.5) ** 2));
-    else hw = lerp(8.4, 1.8, Math.max(0, (y - 22) / 9) ** 1.25);
+    if (y <= 14) hw = 7.2 * Math.sqrt(Math.max(0, 1 - ((y - 12.5) / 8.5) ** 2));
+    else hw = lerp(7.1, 1.6, Math.max(0, (y - 14) / 10) ** 1.35);
     return [32 - hw, 31 + hw];
-  }, (x, y) => (y > 28 && x < 29 ? C.skin2 : C.skin));
+  }, (x, y) => (y > 20.5 && x < 29.5 ? C.skin2 : C.skin));
   return g.outline(C.ink);
 }
 
 function hairFront(p: Pose): Pix {
   const g = new Pix();
-  const sw = p.sway * 0.5;
-  // Crown with a little tuft on top.
-  g.ellipse(32, 16, 11.4, 10, (_x, y) => (y < 15 ? C.hair : 0));
-  g.stroke(30, 6, 27, 2, 1.4, 0.7, C.hair);
-  // Long bangs parted off-centre, swept out to both sides of the face, with
-  // fine strand lines following the sweep.
-  for (let xn = 22 * S; xn < 43 * S; xn++) {
-    const u = (xn + 0.5) / S - 29.5; // distance from the part
-    const l = u < 0 ? 2 + -u * 0.8 : 1 + u * 0.5;
-    for (let yn = 13 * S; yn < (13 + l) * S; yn++) {
-      if (u > 1.5 && u < 8.5 && yn >= 16 * S) continue; // forehead peeks through
-      if (Math.abs(u + 0.5) < 7.5 && yn >= 16.5 * S) break; // clear of the brows
-      const strand = mod(Math.round(xn * 0.8 + (u < 0 ? -1 : 1) * (yn - 13 * S) * 0.6), 7) === 0;
+  const sw = p.sway * 0.4;
+  const part = 34.5;
+  // Crown, with a little swept-up volume on top.
+  g.ellipse(32, 11.5, 8.6, 7.6, (_x, y) => (y < 9.5 ? C.hair : 0));
+  g.stroke(31, 4.5, 28.5, 2.2, 1.6, 0.9, C.hair);
+  g.stroke(28.5, 2.2, 26.2, 3.4, 0.9, 0.6, C.hair);
+  // One long bang swept from the part across her forehead to the temple; a
+  // short one on the other side. The forehead shows in between.
+  for (let xn = 23 * S; xn < 41 * S; xn++) {
+    const x = (xn + 0.5) / S;
+    const bottom = x < part ? 9 + ((part - x) / 10.5) ** 1.4 * 7 : 9 + (x - part) * 0.5;
+    for (let yn = 7 * S; yn < bottom * S; yn++) {
+      const strand = mod(Math.round(xn - (x < part ? -1 : 1) * (yn - 14) * 0.9), 6) === 0;
       g.dot(xn, yn, strand ? C.hairDk : C.hair);
     }
   }
-  // Long locks framing the face down to the chest.
-  g.rows(13, 50, (y) => {
-    const t = (y - 13) / 37;
-    return [lerp(21, 19.5, t) + sw * t, lerp(24, 22.5, t) + sw * t];
-  }, (_x, y, xn) => (xn === Math.round((21.6 - (y - 13) / 37 + sw * ((y - 13) / 37)) * S) && y < 42 ? C.hairHi : C.hair));
-  g.rows(13, 50, (y) => {
-    const t = (y - 13) / 37;
-    return [lerp(40, 42, t) + sw * t, lerp(43, 44.5, t) + sw * t];
-  }, (_x, y, xn) => (xn === Math.round((42.5 + (y - 13) / 37 + sw * ((y - 13) / 37)) * S) ? C.hairDk : C.hair));
-  // Glossy highlight band, broken into short strokes.
-  for (let xn = 24 * S; xn < 41 * S; xn++) {
-    if (mod(xn, 7) === 0) continue;
+  // Long locks framing the face, the near one down over her shoulder.
+  g.rows(10, 44, (y) => {
+    const t = (y - 10) / 34;
+    return [lerp(24.4, 22.5, t) + sw * t, lerp(25.4, 24.2, t) + sw * t];
+  }, (_x, y, xn) => (xn === Math.round((24.9 - (y - 10) * 0.05 + sw * ((y - 10) / 34)) * S) && y < 38 ? C.hairHi : C.hair));
+  g.rows(10, 31, (y) => {
+    const t = (y - 10) / 21;
+    return [lerp(38.8, 39.6, t) + sw * t, lerp(39.4, 40.6, t) + sw * t];
+  }, C.hair);
+  // Glossy highlight arc.
+  for (let xn = 26 * S; xn < 38 * S; xn++) {
+    if (mod(xn, 6) === 0) continue;
     const x = (xn + 0.5) / S;
-    const yn = Math.round((10.2 + ((x - 32) / 8) ** 2 * 2) * S);
-    g.dot(xn, yn, C.hairHi);
-    if (Math.abs(x - 32) < 6 && mod(xn, 7) > 2) g.dot(xn, yn + 1, C.hairHi);
+    g.dot(xn, Math.round((5.6 + ((x - 32) / 6) ** 2 * 1.6) * S), C.hairHi);
   }
   return g.outline(C.ink);
 }
 
 // Face parts as native pixel art, drawn for her right side (viewer's left)
-// and mirrored. Keys: K ink, L lash, W white, w lid shade, a/b/c dark, mid
-// and amber iris, d iris glow, P pupil, H catchlight.
+// and mirrored. Keys: K ink, L lash, s lower lid, W white, a/b/c dark, mid
+// and light iris, P pupil, H catchlight.
 const EYE = [
-  "....KKKKK...",
-  "..KKKKKKKKK.",
-  "KKKwaaaaawL.",
-  "..KaHHaaaWW.",
-  "..KbHHPbbWK.",
-  "..WbbPPbbWK.",
-  "..WcbPPbcWL.",
-  "..LccddccL..",
-  "...LLLLLL...",
+  "..KKKKK.",
+  "KKKaaaKL",
+  ".KaHPaWL",
+  ".WbPPbW.",
+  ".LcbbcL.",
+  "...sss..",
 ];
-const EYE_WOW = [...EYE.slice(0, 4), "..WabbbbaWW.", ...EYE.slice(4)];
+const EYE_WOW = [EYE[0], EYE[1], ".WaaaaWL", ...EYE.slice(2)];
 const EYE_SHUT = [
-  "", "", "", "",
-  "KK........L.",
-  ".KK......KL.",
-  "...KKKKKK...",
-  "....L..L....",
-];
-const EYE_WINK = [
-  "", "", "",
-  ".....KKKK...",
-  "...KK....KK.",
-  "KKK.......K.",
+  "",
+  "",
+  "KK....L.",
+  "..KKKK..",
+  "...s.s..",
 ];
 const BROW: Record<"calm" | "sad", string[]> = {
-  calm: [
-    "....bbbb....",
-    "..bb....bbb.",
-    "bb.......bbb",
-  ],
-  sad: [
-    "..........bb",
-    "........bbb.",
-    ".....bbbb...",
-    "bbbbb.......",
-  ],
+  calm: ["..bbbbbb", "bb......"],
+  sad: ["......bb", "...bbb..", "bbb....."],
 };
-const MOUTH: Record<"smile" | "talk" | "wow" | "sad", string[]> = {
-  smile: [
-    ".L........L.",
-    "..LLLLLLLL..",
-    "....llll....",
-  ],
-  talk: [
-    "..LLLLLLLL..",
-    "..MMMMMMMM..",
-    "...MTTTTM...",
-    "....llll....",
-  ],
-  wow: [
-    "....LLLL....",
-    "...MMMMMM...",
-    "...MMMMMM...",
-    "...MTTTTM...",
-    "....llll....",
-  ],
-  sad: [
-    "",
-    "...LLLLLL...",
-    "..L......L..",
-  ],
+const MOUTH: Record<"smile" | "sly" | "talk" | "wow" | "sad", string[]> = {
+  smile: [".L....L.", "..LLLL.."],
+  sly: [".......L", "....LLL.", ".LLL...."],
+  talk: [".LLLLLL.", ".MMMMMM.", "..MTTM..", "...ll..."],
+  wow: ["..LLLL..", ".MMMMMM.", ".MMTTMM.", "..llll.."],
+  sad: ["..LLLL..", ".L....L."],
 };
 const FACE_KEYS: Record<string, Color> = {
-  K: C.ink, L: C.lash, W: C.white, w: C.lidShade, a: C.iris0, b: C.iris1, c: C.iris2, d: C.irisHi, P: C.pupil, H: C.white,
+  K: C.ink, L: C.lash, s: C.skin3, W: C.white, a: C.iris0, b: C.iris1, c: C.iris2, P: C.pupil, H: C.white,
 };
 const MOUTH_KEYS: Record<string, Color> = { L: C.lip, M: C.mouth, T: C.tongue, l: C.lip2 };
 
 function face(g: Pix, p: Pose): void {
-  const ex = 48; // left edge of her right eye (viewer's left)
-  const ey = 39; // top of the eye art
-  const eye = (mirror: boolean, shut: boolean) => {
-    if (shut) g.sprite(ex, ey, mirror && p.mood === "wink" ? EYE_WINK : EYE_SHUT, FACE_KEYS, mirror);
-    else if (p.mood === "wow") g.sprite(ex, ey - 1, EYE_WOW, FACE_KEYS, mirror);
-    else {
-      g.sprite(ex, ey, EYE, FACE_KEYS, mirror);
-      if (p.mood === "sad") g.dot(mirror ? W - 1 - (ex + 9) : ex + 9, ey + 1, C.ink); // worried inner lid
-    }
-  };
-  eye(false, p.blink);
-  eye(true, p.blink || p.mood === "wink");
-  // Brows.
+  const ex = 52; // left edge of her right eye (viewer's left)
+  const ey = 28; // top of the eye art
+  for (const m of [false, true]) {
+    if (p.blink) g.sprite(ex, ey, EYE_SHUT, FACE_KEYS, m);
+    else if (p.mood === "wow") g.sprite(ex, ey - 1, EYE_WOW, FACE_KEYS, m);
+    else g.sprite(ex, ey, EYE, FACE_KEYS, m);
+  }
+  // Brows, only where skin shows (the long bang covers one).
   const brow = p.mood === "sad" ? BROW.sad : BROW.calm;
-  const by = p.mood === "wow" ? 33 : p.mood === "sad" ? 33 : 34;
-  for (const m of [false, true]) g.sprite(ex, by, brow, { b: C.hairDk }, m);
-  // Nose and a soft blush.
-  g.dot(65, 50, C.skin2);
-  g.dot(64, 51, C.skin3);
-  for (const m of [false, true]) g.sprite(47, 50, [".bbbb.", "bbbbbb", ".bbbb."], { b: C.blush }, m);
+  const by = p.mood === "wow" ? 23 : p.mood === "sad" ? 24 : 25;
+  for (const m of [false, true]) g.sprite(ex, by - (m && p.mood === "sly" ? 2 : 0), brow, { b: C.hairDk }, m, C.skin);
+  // Nose and the faintest blush.
+  g.dot(65, 36, C.skin2);
+  g.dot(64, 37, C.skin3);
+  for (const m of [false, true]) g.sprite(53, 37, ["bbb"], { b: C.blush }, m, C.skin);
   // Mouth.
-  const mouth = p.mood === "wow" ? MOUTH.wow : p.talk ? MOUTH.talk : p.mood === "sad" ? MOUTH.sad : MOUTH.smile;
-  g.sprite(58, 54, mouth, MOUTH_KEYS);
+  const mouth = p.mood === "wow" ? MOUTH.wow : p.talk ? MOUTH.talk : p.mood === "sad" ? MOUTH.sad : p.mood === "sly" ? MOUTH.sly : MOUTH.smile;
+  g.sprite(60, 41, mouth, MOUTH_KEYS);
 }
 
 export function drawBae(p: Pose): Uint32Array {
   const g = hairBack(p);
   g.over(body());
-  g.over(arm(-1, false));
-  g.over(arm(1, true));
+  g.over(arm(-1));
+  g.over(arm(1));
   g.over(head());
   g.over(hairFront(p));
   face(g, p);
