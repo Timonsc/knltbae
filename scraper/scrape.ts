@@ -19,7 +19,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium, type Page } from "playwright";
-import type { Dataset, Discipline, Match, Player } from "../src/data/types.ts";
+import type { Dataset, Discipline, Match } from "../src/data/types.ts";
 import { merge, type Scraped } from "./merge.ts";
 
 const BASE = "https://mijnknltb.toernooi.nl";
