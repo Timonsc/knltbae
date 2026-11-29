@@ -1,5 +1,5 @@
 import type { Line, Mood } from "../data/lines.ts";
-import { H, type Pose, W, drawBae } from "./portrait.ts";
+import { H, type Pose, S, W, drawBae } from "./portrait.ts";
 
 // The club's resident tennis bae: the portrait (see portrait.ts) plus the
 // typewriter speech bubble queue, blinking and moods.
@@ -93,7 +93,7 @@ export class Bae {
         const base = drawBae(pose);
         px = new Uint32Array(W * H);
         // Bob: shift the whole figure by one pixel.
-        px.set(base.subarray(0, W * (H - bob)), W * bob);
+        px.set(base.subarray(0, W * (H - bob * S)), W * bob * S);
         this.cache.set(key, px);
       }
       new Uint32Array(this.img.data.buffer).set(px);
