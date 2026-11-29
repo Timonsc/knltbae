@@ -2,3 +2,4 @@ node_modules
 dist
 scraper/debug
 .env
+.wrangler

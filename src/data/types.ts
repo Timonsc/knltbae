@@ -1,7 +1,14 @@
 // The contract between the scraper (writes public/data/data.json) and the site.
+// The public lookup (src/data/public.ts) builds the same shape from the
+// lookup Worker's data.
 // KNLTB ratings run from 1 (strongest) to 9: a LOWER number is BETTER.
 
 export type Discipline = "singles" | "doubles";
+
+// "rating": decimal ratings with per-match changes (logged-in Mijn KNLTB).
+// "level": whole playing levels only (public toernooi.nl lookup): no
+// per-match changes, so no delta chips or rating chart.
+export type RatingKind = "rating" | "level";
 
 export interface RatingPoint {
   date: string; // ISO date
@@ -15,6 +22,12 @@ export interface Player {
   club?: string;
   rating: { singles: number | null; doubles: number | null };
   history: RatingPoint[]; // oldest first
+  record?: { career: WinLoss | null; thisYear: WinLoss | null }; // level mode
+}
+
+export interface WinLoss {
+  won: number;
+  lost: number;
 }
 
 export interface Match {
@@ -36,6 +49,7 @@ export interface Match {
 export interface Dataset {
   generatedAt: string;
   source: string;
+  ratingKind: RatingKind;
   me: string; // player id
   players: Player[];
   matches: Match[]; // newest first

@@ -4,10 +4,13 @@ import { P, hex } from "./engine/color.ts";
 import { drawText, fillRect, put, textWidth } from "./engine/font.ts";
 import { FrameBuffer } from "./engine/framebuffer.ts";
 import { Renderer, type Scene } from "./engine/renderer.ts";
-import { type Line, buildLines, zoneIntro } from "./data/lines.ts";
+import { type Line, buildLines, firstName, zoneIntro } from "./data/lines.ts";
+import { API_URL, type Picks, loadPublic, readPicks, savePicks } from "./data/lookup.ts";
+import type { LevelChange } from "./data/public.ts";
 import type { Dataset } from "./data/types.ts";
 import { Rig, THIRD } from "./rig.ts";
 import { Bae } from "./ui/bae.ts";
+import { Lookup } from "./ui/lookup.ts";
 import { Panel } from "./ui/panel.ts";
 import { Actors } from "./world/actors.ts";
 import { WORLD, type Zone, buildClub } from "./world/club.ts";
@@ -17,7 +20,9 @@ const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
 async function loadData(): Promise<Dataset> {
   const res = await fetch("data/data.json", { cache: "no-cache" });
   if (!res.ok) throw new Error(`data.json: HTTP ${res.status}`);
-  return res.json();
+  const data = (await res.json()) as Dataset;
+  data.ratingKind ??= "rating"; // data.json published before ratingKind existed
+  return data;
 }
 
 async function main(): Promise<void> {
@@ -29,13 +34,17 @@ async function main(): Promise<void> {
   const rig = new Rig({ tx: WORLD / 2, ty: WORLD / 2, s: 0, yaw3: Math.PI / 4, vh3: 8, tz3: 1.5, pitch3: THIRD.pitch, shiftX: 0, shiftY: 0 });
   rig.bounds = { x0: 0, y0: 0, x1: WORLD, y1: WORLD };
 
-  let data: Dataset | null = null;
+  // The owner's scraped data.json (or the sample) is the default; visitors
+  // can switch to public lookups of themselves and their friends.
+  let owner: Dataset | null = null;
   try {
-    data = await loadData();
+    owner = await loadData();
   } catch (e) {
     console.error(e);
   }
-  const actors = new Actors(club.courts, data ? data.players.length - 1 : 3);
+  const ownerReal = owner && owner.source !== "sample" ? owner : null;
+  let data: Dataset | null = null; // what the club shows; set by setData()
+  const actors = new Actors(club.courts, 0);
 
   const scene: Scene = {
     ground: club.ground,
@@ -52,12 +61,25 @@ async function main(): Promise<void> {
   };
 
   const bae = new Bae($("#bae-face"), $("#bubble"), $("#bubble-text"));
-  const panel = data ? new Panel($("#panel"), data) : null;
-  bae.say(data ? buildLines(data) : [{ text: "Oops, I couldn't load the match data. Try again later?", mood: "sad" }]);
-  if (data) {
-    const stamp = new Date(data.generatedAt);
-    $("#updated").textContent = `${data.source === "sample" ? "sample data · " : ""}updated ${stamp.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
-  }
+  let panel: Panel | null = null;
+  const ratingZone = club.zones.find((z) => z.id === "rating");
+  // Swaps the club over to a dataset: panel, terrace friends, labels, bae.
+  const setData = (d: Dataset, changes: LevelChange[] = [], extra: Line[] = []) => {
+    data = d;
+    if (panel?.open) closeZone();
+    if (panel) panel.setData(d);
+    else {
+      panel = new Panel($("#panel"), d);
+      panel.onClose = closeZone;
+    }
+    actors.setFriendCount(d.players.length - 1);
+    scene.stacks = [...club.stacks, ...actors.stacks];
+    if (ratingZone) ratingZone.subtitle = d.ratingKind === "level" ? "YOUR LEVEL" : "YOUR RATING";
+    const stamp = new Date(d.generatedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    $("#updated").textContent =
+      d.ratingKind === "level" ? `toernooi.nl lookup · ${stamp}` : `${d.source === "sample" ? "sample data · " : ""}updated ${stamp}`;
+    bae.say([...extra, ...buildLines(d, changes)], true);
+  };
   // Zones the bae is currently talking about get a bouncing marker.
   let hot: Line["zone"] | undefined;
   bae.onLine = (l) => (hot = l.zone);
@@ -82,7 +104,7 @@ async function main(): Promise<void> {
   };
   const wide = () => window.innerWidth > window.innerHeight * 1.1 && window.innerWidth >= 760;
   const updateShift = () => {
-    const open = panel?.open ?? false;
+    const open = (panel?.open ?? false) || lookup.open;
     let sx = 0;
     let sy = 0;
     if (open) {
@@ -92,30 +114,82 @@ async function main(): Promise<void> {
     rig.goal.shiftX = sx;
     rig.goal.shiftY = sy;
   };
+
+  // ---- Public lookup -------------------------------------------------------
+  const findBtn = $<HTMLButtonElement>("#find");
+  const usePublic = async (picks: Picks, names?: Map<string, string>) => {
+    const who = names?.get(picks.me);
+    bae.say([{ text: `${who ? `Ooh, ${firstName(who)}! ` : ""}Give me a sec, I'm peeking at the toernooi.nl scoreboard...`, mood: "wink" }], true);
+    findBtn.disabled = true;
+    try {
+      const { data: d, changes, failed } = await loadPublic(picks);
+      const extra: Line[] = failed.length
+        ? [{ text: `I couldn't load ${failed.length === 1 ? "one of your friends" : `${failed.length} of your friends`} right now. I'll try again next visit.`, mood: "sad" }]
+        : [];
+      setData(d, changes, extra);
+    } catch (e) {
+      console.error(e);
+      const oops: Line = { text: `Oops, the lookup didn't work: ${(e as Error).message} Tap LOOK UP to try again.`, mood: "sad" };
+      // Nothing on screen yet (shared link on first load): show the default club.
+      if (!panel && owner) setData(owner, [], [oops]);
+      else bae.say([oops], true);
+    } finally {
+      findBtn.disabled = false;
+    }
+  };
+  const lookup = new Lookup($("#lookup"), {
+    onDone: (picks, names) => {
+      savePicks(picks);
+      updateShift();
+      void usePublic(picks, names);
+    },
+    onOwner: () => {
+      savePicks(null);
+      updateShift();
+      if (owner) setData(owner);
+    },
+    onClose: updateShift,
+  });
+  const openLookup = () => {
+    if (panel?.open) closeZone();
+    const current =
+      data?.ratingKind === "level"
+        ? (() => {
+            const [me, ...friends] = data.players.map((p) => ({ memberId: p.id, name: p.name, ...(p.club ? { place: p.club } : {}) }));
+            return { me, friends };
+          })()
+        : null;
+    lookup.show(current, true, !!ownerReal && data?.ratingKind === "level");
+    updateShift();
+  };
+  findBtn.hidden = !API_URL;
+  findBtn.addEventListener("click", openLookup);
+
   window.addEventListener("resize", resize);
   resize();
 
   // ---- Navigation ---------------------------------------------------------
   const openZone = (z: Zone) => {
-    if (!panel) return;
+    const p = panel;
+    if (!p || !data || lookup.open) return;
+    const d = data;
     hot = z.id;
-    panel.hide();
+    p.hide();
     rig.flyTo({ tx: z.view.x, ty: z.view.y, s: 2, yaw3: z.view.yaw, vh3: z.view.viewHalf, tz3: z.view.z, pitch3: z.view.pitch ?? THIRD.pitch }, 1.8, () => {
-      panel.show(z);
+      p.show(z);
       updateShift();
-      bae.say([zoneIntro(z.id, data!)], true);
+      bae.say([zoneIntro(z.id, d)], true);
       document.body.classList.add("panel-open");
     });
   };
-  const closeZone = () => {
+  function closeZone(): void {
     panel?.hide();
     document.body.classList.remove("panel-open");
     updateShift();
     rig.flyTo({ tx: WORLD / 2, ty: WORLD / 2, s: 0, shiftX: 0, shiftY: 0 }, 1.6);
-  };
-  if (panel) panel.onClose = closeZone;
+  }
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && panel?.open) closeZone();
+    if (e.key === "Escape" && panel?.open && !lookup.open) closeZone();
   });
   for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-view]")) {
     btn.addEventListener("click", () => {
@@ -198,7 +272,7 @@ async function main(): Promise<void> {
     if (pointers.size < 2) pinchDist = 0;
     if (!p) return;
     const moved = Math.hypot(e.offsetX - p.sx, e.offsetY - p.sy);
-    if (moved < 8 && performance.now() - p.t < 500) {
+    if (moved < 8 && performance.now() - p.t < 500 && !lookup.open) {
       const z = zoneAt(e.offsetX, e.offsetY);
       if (z) openZone(z);
       else if (panel?.open) closeZone();
@@ -299,7 +373,23 @@ async function main(): Promise<void> {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  if (debug || import.meta.env.DEV) (window as unknown as { knltbae: unknown }).knltbae = { rig, club, openZone, closeZone };
+  if (debug || import.meta.env.DEV) (window as unknown as { knltbae: unknown }).knltbae = { rig, club, openZone, closeZone, openLookup };
+
+  // ---- Start: saved/shared picks, else the owner's data, else the demo ----
+  const picks = API_URL ? readPicks() : null;
+  if (owner && !picks) setData(owner);
+  else if (!owner && !picks) bae.say([{ text: "Oops, I couldn't load the match data. Try again later?", mood: "sad" }], true);
+  if (picks) void usePublic(picks);
+  else if (!ownerReal && API_URL) {
+    bae.say(
+      [
+        { text: "Psst! Everyone here is made up: it's a demo club. Tell me who you are and I'll fetch your real tournament results!", mood: "wink" },
+        ...(owner ? buildLines(owner) : []),
+      ],
+      true,
+    );
+    openLookup();
+  }
 }
 
 main();

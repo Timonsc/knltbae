@@ -63,7 +63,7 @@ export function merge(prev: Dataset | null, next: Scraped[], me: string, failed:
     matches.push(...prev!.matches.filter((m) => m.playerId === p.id));
   }
   matches.sort((a, b) => b.date.localeCompare(a.date));
-  return { generatedAt: new Date().toISOString(), source: "mijnknltb.toernooi.nl", me, players, matches };
+  return { generatedAt: new Date().toISOString(), source: "mijnknltb.toernooi.nl", ratingKind: "rating", me, players, matches };
 }
 function round(x: number): number {
   return Math.round(x * 10000) / 10000;

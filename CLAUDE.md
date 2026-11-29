@@ -2,23 +2,24 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-KNLTBae: a static GitHub Pages site that is a 2.5D pixel-art tennis club game showing the user's and friends' Mijn KNLTB matches and rating changes. TypeScript + HTML Canvas with a custom software renderer - deliberately no 3D engine or UI framework.
+KNLTBae: a static GitHub Pages site that is a 2.5D pixel-art tennis club game showing the user's and friends' Mijn KNLTB matches and rating changes. TypeScript + HTML Canvas with a custom software renderer - deliberately no 3D engine or UI framework. Visitors can also look up anyone's public toernooi.nl data through a Cloudflare Worker (`worker/`).
 
 ## Commands
 
 - `npm run dev` - Vite dev server; append `?debug` to the URL for render time / resolution / zoom stats
-- `npm run build` - `tsc --noEmit` + Vite build into `dist/` (the typecheck/lint gate)
-- `npm test` - executable check of the scraper `merge()` (`scraper/merge.check.ts`); the only test, run in CI before the build
+- `npm run build` - typechecks the site (`tsconfig.json`) and the Worker (`worker/tsconfig.json`), then Vite build into `dist/` (the typecheck/lint gate)
+- `npm test` - executable `*.check.ts` scripts: scraper `merge()`, toernooi.nl parsers against `worker/fixtures/`, lookup -> `Dataset` mapping; run in CI before the build
+- `npm run worker:dev` - lookup Worker on `localhost:8787`; `npm run dev` uses it unless `VITE_API_URL` is set
 - `npm run sample-data` - regenerate fictional `public/data/data.json`
 - `npm run scrape -- <out.json> [--dump]` - Playwright scraper; needs `KNLTB_USERNAME`/`KNLTB_PASSWORD` (see README for optional env vars). `--dump` saves visited pages' HTML to `scraper/debug/`.
 
-`scripts/` and `scraper/` run directly with Node 24's native TypeScript type stripping, so they must only use erasable syntax and `import type` for types (browser code under `src/` may use parameter properties; that's why `erasableSyntaxOnly` is off).
+`scripts/`, `scraper/`, `worker/` and the `*.check.ts` files (and what they import) run directly with Node 24's native TypeScript type stripping, so they must only use erasable syntax and `import type` for types (other browser code under `src/` may use parameter properties; that's why `erasableSyntaxOnly` is off at the root).
 
-For visual checks, drive the page in a browser (e.g. phone viewport 390x844x3). `window.knltbae` (only in `npm run dev` or with `?debug`) exposes `{ rig, club, openZone, closeZone }` for scripting views, e.g. `knltbae.openZone(knltbae.club.zones[0])`.
+For visual checks, drive the page in a browser (e.g. phone viewport 390x844x3). `window.knltbae` (only in `npm run dev` or with `?debug`) exposes `{ rig, club, openZone, closeZone, openLookup }` for scripting views, e.g. `knltbae.openZone(knltbae.club.zones[0])`.
 
 ## Architecture
 
-**Data contract** - `src/data/types.ts` defines `Dataset`, the only interface between the scraper (writes `public/data/data.json`) and the site (fetches `data/data.json` relative, since Vite `base` is `./`). KNLTB ratings: lower is better, so a negative `ratingAfter - ratingBefore` is an improvement (shown green ▲). Keep this inversion consistent everywhere (chips, chart y-axis, bae lines).
+**Data contract** - `src/data/types.ts` defines `Dataset`, what the site renders. Two producers: the scraper (writes `public/data/data.json`, fetched relative since Vite `base` is `./`; `ratingKind: "rating"`) and the public lookup (`src/data/public.ts` maps Worker profiles, contract in `src/data/api.ts`; `ratingKind: "level"`: whole levels, no per-match deltas, so panels hide delta chips and the chart). KNLTB ratings: lower is better, so a negative `ratingAfter - ratingBefore` is an improvement (shown green ▲). Keep this inversion consistent everywhere (chips, chart y-axis, bae lines).
 
 **Renderer** (`src/engine/`) - everything is drawn into a low-res `FrameBuffer` (Uint32 RGBA color + Float32 depth) blitted with `putImageData` and upscaled by an integer factor via CSS `image-rendering: pixelated` (`resize()` in `main.ts` picks the factor). Colors are packed `0xAABBGGRR`; `0` means empty/transparent in voxel and layer data. `Renderer.render` passes, in order:
 1. Ground: per-pixel ray/plane intersection sampling the baked ground texture (or the procedural `outside` polder), cloud-shadow map, distance haze. Stores per-pixel ground world coords for later shadows.
@@ -35,4 +36,6 @@ In-world labels are drawn afterwards in `main.ts` with the 3x5 bitmap font in `e
 
 **UI** - plain DOM over the canvas: `ui/bae.ts` (procedurally drawn 48x64 portrait with moods + typewriter speech bubble queue), `ui/panel.ts` (bottom sheet on phones, side panel on wide screens; layout breakpoints in `style.css` must match `wide()` in `main.ts`), `ui/chart.ts` (pixel rating chart). Mobile-first.
 
-**Scraper + deploy** - `scraper/scrape.ts` targets `https://mijnknltb.toernooi.nl` (Tournament Software platform; `mijn.knltb.nl` does not exist). Its selectors are heuristic and were not verified against the logged-in site; use `--dump` to tune them. It merges with the previously published `data.json` (`PREVIOUS_DATA`) to accumulate rating history and derive per-match deltas. `.github/workflows/deploy.yml` fetches the live `data.json`, scrapes when secrets exist (otherwise ships sample data), builds and deploys to Pages.
+**Public lookup** - `worker/src/parse.ts` holds pure node-html-parser parsers for www.toernooi.nl (shared by the Worker and Node checks); `worker/src/toernooi.ts` fetches with the cookie-wall consent (basic purposes only, via the real form) and an identifying User-Agent; `worker/src/index.ts` adds routing, CORS allowlist, KV cache and rate limit. Fixtures must stay fictional: the repo is public. Site side: `src/data/lookup.ts` (API, picks in URL/localStorage, level log), `src/ui/lookup.ts` (the sheet), `setData()` in `main.ts` swaps datasets live.
+
+**Scraper + deploy** - `scraper/scrape.ts` targets `https://mijnknltb.toernooi.nl` (Tournament Software platform; `mijn.knltb.nl` does not exist). Its selectors are heuristic and were not verified against the logged-in site; use `--dump` to tune them. It merges with the previously published `data.json` (`PREVIOUS_DATA`) to accumulate rating history and derive per-match deltas. `.github/workflows/deploy.yml` fetches the live `data.json`, scrapes when secrets exist (otherwise ships sample data), builds with `VITE_API_URL` from the `KNLTBAE_API_URL` variable and deploys to Pages. `.github/workflows/worker.yml` deploys the Worker when `CLOUDFLARE_API_TOKEN` exists in the GitHub environment `main` (`KNLTBAE_API_URL` is a repository variable).

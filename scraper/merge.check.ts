@@ -10,7 +10,7 @@ const player = (id: string, singles: number | null, date: string): Player => ({
   id, name: id, rating: { singles, doubles: null }, history: [{ date, singles: singles ?? undefined }],
 });
 const prev: Dataset = {
-  generatedAt: "", source: "mijnknltb.toernooi.nl", me: "p1",
+  generatedAt: "", source: "mijnknltb.toernooi.nl", ratingKind: "rating", me: "p1",
   players: [
     { ...player("p1", 6, "2026-01-01"), history: [{ date: "2026-01-01", singles: 6 }] },
     { ...player("p2", 7, "2026-01-01") },

@@ -1,0 +1,33 @@
+// Cloudflare Worker config for the public lookup API. See README "Public lookup".
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "knltbae-lookup",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"observability": {
+		"enabled": true
+	},
+	// Cached lookups and the cookie wall consent. Wrangler creates the
+	// namespace on the first deploy.
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			"id": "37f8396ae267407889a6b0ed1c0aa079"
+		}
+	],
+	// Upstream fetches (cache misses) per visitor IP. Each player lookup costs
+	// a few toernooi.nl requests, so this keeps the load on the site light.
+	"ratelimits": [
+		{
+			"name": "LIMITER",
+			"namespace_id": "4701",
+			"simple": {
+				"limit": 20,
+				"period": 60
+			}
+		}
+	],
+	"vars": {
+		"ALLOWED_ORIGINS": "https://timonsc.github.io"
+	},
+}

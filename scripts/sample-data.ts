@@ -98,6 +98,7 @@ matches.sort((a, b) => b.date.localeCompare(a.date));
 const data: Dataset = {
   generatedAt: new Date().toISOString(),
   source: "sample",
+  ratingKind: "rating",
   me: "me",
   players,
   matches,

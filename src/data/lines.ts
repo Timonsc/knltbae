@@ -1,4 +1,5 @@
 import { type Dataset, type Match, type Player, ratingDelta } from "./types.ts";
+import type { LevelChange } from "./public.ts";
 import type { ZoneId } from "../world/club.ts";
 
 export type Mood = "happy" | "wow" | "sad" | "wink";
@@ -27,18 +28,23 @@ export function when(date: string): string {
 }
 
 // Builds the bae's playlist: newest events first, then some banter.
-export function buildLines(data: Dataset): Line[] {
+// `changes` are level changes since the last visit (public lookup only).
+export function buildLines(data: Dataset, changes: LevelChange[] = []): Line[] {
   const me = data.players.find((p) => p.id === data.me);
   const byId = new Map(data.players.map((p) => [p.id, p]));
   const lines: Line[] = [];
   if (!me) return [{ text: "Hmm, I can't find your profile in the data. Did the scraper run?", mood: "sad" }];
+  const levels = data.ratingKind === "level";
   const my = data.matches.filter((m) => m.playerId === me.id);
   const theirs = data.matches.filter((m) => m.playerId !== me.id);
 
   lines.push({
-    text: `Hey ${firstName(me.name)}! Welcome back to the club. I've been glued to the scoreboard for you.`,
+    text: levels
+      ? `Hey ${firstName(me.name)}! I looked you up on toernooi.nl and built you a club. Let's see what you've been up to.`
+      : `Hey ${firstName(me.name)}! Welcome back to the club. I've been glued to the scoreboard for you.`,
     mood: "wink",
   });
+  for (const c of changes) lines.push(levelChangeLine(c, c.memberId === me.id));
 
   const last = my[0];
   if (last) lines.push(myMatchLine(last));
@@ -74,7 +80,8 @@ export function buildLines(data: Dataset): Line[] {
 
   // Rivalry: closest friend in singles.
   const rival = closestRival(me, data.players);
-  if (rival) {
+  if (rival && levels) lines.push(levelRivalLine(me, rival));
+  else if (rival) {
     const diff = (me.rating.singles ?? 0) - (rival.rating.singles ?? 0);
     lines.push({
       text:
@@ -86,13 +93,37 @@ export function buildLines(data: Dataset): Line[] {
     });
   }
 
+  if (levels)
+    lines.push({
+      text: "Heads up: public results only show whole levels, not the decimal ratings. I'll tell you when a level changes, so come back after your next tournament!",
+      mood: "happy",
+      zone: "rating",
+    });
   lines.push({
-    text: "Remember: in KNLTB ratings LOWER is BETTER. 1 is a legend, 9 is... enthusiastic.",
+    text: `Remember: in KNLTB ${levels ? "levels" : "ratings"} LOWER is BETTER. 1 is a legend, 9 is... enthusiastic.`,
     mood: "happy",
     zone: "rating",
   });
   lines.push({ text: "Tap a spot in the club to dig in. Pinch or scroll to zoom, drag to look around!", mood: "happy" });
   return lines;
+}
+
+function levelChangeLine(c: LevelChange, mine: boolean): Line {
+  const who = mine ? "your" : `${firstName(c.name)}'s`;
+  const better = c.to < c.from;
+  return better
+    ? { text: `Big news since your last visit: ${who} ${c.discipline} level went from ${c.from} to ${c.to}! Lower is better, so... champagne?`, mood: "wow", zone: mine ? "rating" : "friends" }
+    : { text: `Psst. ${mine ? "Your" : `${firstName(c.name)}'s`} ${c.discipline} level slipped from ${c.from} to ${c.to}. It happens to the best of us.`, mood: "sad", zone: mine ? "rating" : "friends" };
+}
+
+function levelRivalLine(me: Player, rival: Player): Line {
+  const diff = (me.rating.singles ?? 0) - (rival.rating.singles ?? 0);
+  const name = firstName(rival.name);
+  if (diff === 0)
+    return { text: `You and ${name} are both level ${me.rating.singles} in singles. Sounds like a match someone should book.`, mood: "wink", zone: "friends" };
+  return diff > 0
+    ? { text: `${name} is level ${rival.rating.singles} in singles, ${diff === 1 ? "just one level" : `${diff} levels`} ahead of you. Time to train, babe.`, mood: "wink", zone: "friends" }
+    : { text: `You're ${-diff === 1 ? "a level" : `${-diff} levels`} ahead of ${name} in singles. Don't let them catch up.`, mood: "wink", zone: "friends" };
 }
 
 function discLabel(m: Match): string {
@@ -155,12 +186,16 @@ export function zoneIntro(zone: ZoneId, data: Dataset): Line {
   const me = data.players.find((p) => p.id === data.me);
   switch (zone) {
     case "matches":
-      return { text: "Center court, baby. Here's every match you played, with what it did to your rating.", mood: "wink" };
+      return data.ratingKind === "level"
+        ? { text: "Center court, baby. Every tournament match I could find from this year and last.", mood: "wink" }
+        : { text: "Center court, baby. Here's every match you played, with what it did to your rating.", mood: "wink" };
     case "rating":
-      return {
-        text: `Your numbers: singles ${fmtRating(me?.rating.singles)}, doubles ${fmtRating(me?.rating.doubles)}. Up on the chart means better.`,
-        mood: "happy",
-      };
+      return data.ratingKind === "level"
+        ? { text: `Your levels: singles ${me?.rating.singles ?? "-"}, doubles ${me?.rating.doubles ?? "-"}. Lower is better, 1 is legendary.`, mood: "happy" }
+        : {
+            text: `Your numbers: singles ${fmtRating(me?.rating.singles)}, doubles ${fmtRating(me?.rating.doubles)}. Up on the chart means better.`,
+            mood: "happy",
+          };
     case "friends":
       return { text: "The terrace crew! Tap a friend to see their matches. I know all the gossip.", mood: "wink" };
     case "feed":
