@@ -30,7 +30,9 @@ export interface ShadowCaster {
 }
 
 export interface Ground {
-  // Texture covering [0, size) x [0, size) world units.
+  // Texture covering [x0, x0 + size) x [y0, y0 + size) world units.
+  x0: number;
+  y0: number;
   size: number;
   res: number; // texels per world unit
   n: number; // texture side length in texels
@@ -120,8 +122,10 @@ export class Renderer {
         dx += cam.dXx;
         dy += cam.dXy;
         let c: Color;
-        if (wx >= 0 && wy >= 0 && wx < g.size && wy < g.size) {
-          c = tex[((wx * res) | 0) + ((wy * res) | 0) * n];
+        const lx = wx - g.x0;
+        const ly = wy - g.y0;
+        if (lx >= 0 && ly >= 0 && lx < g.size && ly < g.size) {
+          c = tex[((lx * res) | 0) + ((ly * res) | 0) * n];
         } else {
           c = g.outside(wx, wy);
         }

@@ -56,8 +56,8 @@ async function main(): Promise<void> {
     skyTop: P.skyTop,
     skyHorizon: P.skyHorizon,
     haze: P.haze,
-    fogStart: 150,
-    fogEnd: 320,
+    fogStart: 220,
+    fogEnd: 600,
   };
 
   const bae = new Bae($("#bae-face"), $("#bubble"), $("#bubble-text"));

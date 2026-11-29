@@ -1,8 +1,8 @@
 import { type Color, hex } from "../engine/color.ts";
 import type { Mood } from "../data/lines.ts";
 
-// The club's resident tennis bae: a procedurally drawn 64x96 anime-style
-// portrait (head to thighs) with idle bob, blinking, swaying hair, talking
+// The club's resident tennis bae, a glamorous island mom: a procedurally
+// drawn 64x96 anime-style portrait (head to thighs) with idle bob, blinking, swaying hair, talking
 // mouth and moods. Each body part is drawn on its own layer and outlined
 // before compositing, so overlapping parts keep crisp ink edges.
 
@@ -15,25 +15,25 @@ const C = {
   skin3: hex("#e09a82"),
   blush: hex("#ff9db5"),
   blush2: hex("#ff7f9f"),
-  hair: hex("#3b2f6e"),
-  hairHi: hex("#7d6fd0"),
-  hairDk: hex("#261d4c"),
-  iris0: hex("#3d1a5e"),
-  iris1: hex("#8a3fb4"),
-  iris2: hex("#e47ad6"),
+  hair: hex("#6a3328"),
+  hairHi: hex("#b8674a"),
+  hairDk: hex("#45201c"),
+  iris0: hex("#4a2410"),
+  iris1: hex("#a8561e"),
+  iris2: hex("#f0a640"),
   white: hex("#ffffff"),
   top: hex("#ffffff"),
   top2: hex("#e3e6f5"),
   top3: hex("#c9cde6"),
-  trim: hex("#ff5fa2"),
-  skirt: hex("#ff74b0"),
-  skirt2: hex("#e0528f"),
-  skirt3: hex("#ffa6cf"),
+  trim: hex("#ff6b5e"),
+  skirt: hex("#ff7f6e"),
+  skirt2: hex("#e05a4e"),
+  skirt3: hex("#ffaa9c"),
   teal: hex("#2ec4b6"),
-  lip: hex("#e0506f"),
+  lip: hex("#c92f4c"),
   mouth: hex("#8a2042"),
   tongue: hex("#ff8fa6"),
-  lash: hex("#8a5070"),
+  lash: hex("#7a4038"),
   frame: hex("#ff9f1c"),
   frameDk: hex("#d9800f"),
   strings: hex("#fff6d8"),
@@ -42,6 +42,11 @@ const C = {
   flower: hex("#ff3d6e"),
   flower2: hex("#d92653"),
   gold: hex("#ffd23f"),
+  goldDk: hex("#c99a1c"),
+  lens: hex("#2a3a4a"),
+  lensHi: hex("#6fa8c8"),
+  mole: hex("#6a3a30"),
+  lip2: hex("#e85a74"),
 };
 
 class Pix {
@@ -168,11 +173,11 @@ function body(): Pix {
   const topCol = (x: number, y: number): Color => (y >= 64 ? C.trim : x < 22 ? C.top2 : C.top);
   g.rows(48, 66, torso, topCol);
   // Bust: two rounded shapes under the fitted top, shaded underneath.
-  for (const cx of [25, 39]) {
+  for (const cx of [24.8, 39.2]) {
     const side = cx < 32 ? -1 : 1;
-    g.ellipse(cx, 52, 7.6, 6.6, (x, y) => {
-      const dx = (x + 0.5 - cx) / 7.6;
-      const dy = (y + 0.5 - 52) / 6.6;
+    g.ellipse(cx, 52.5, 8, 7, (x, y) => {
+      const dx = (x + 0.5 - cx) / 8;
+      const dy = (y + 0.5 - 52.5) / 7;
       const r = Math.sqrt(dx * dx + dy * dy);
       if (dy > 0.35 && r > 0.72) return C.top3;
       if (dy > 0.1 && r > 0.6) return C.top2;
@@ -199,7 +204,7 @@ function body(): Pix {
   g.rows(66, 83, (y) => {
     const t = (y - 66) / 17;
     const hip = Math.sin(Math.min(1, t * 1.6) * Math.PI / 2);
-    return [lerp(23, 15, hip) - t * 3, lerp(41, 49, hip) + t * 3];
+    return [lerp(23, 14, hip) - t * 3, lerp(41, 50, hip) + t * 3];
   }, (x, y) => {
     if (y <= 67) return C.skirt2; // waistband
     const u = (x - 32) / (6 + (y - 66) * 0.6);
@@ -253,32 +258,57 @@ function hairFront(p: Pose): Pix {
   const sw = p.sway * 0.5;
   // Crown.
   g.ellipse(32, 19, 13.8, 11.5, (_x, y) => (y <= 18 ? C.hair : 0));
-  // Bangs: pointed strands of varying length.
-  const len = [3, 5, 2, 6, 4, 2, 5, 3, 6, 2, 4, 5, 2, 6, 3, 4, 2, 5, 3, 4, 2, 3, 5, 2];
-  for (let x = 20; x <= 43; x++) {
-    const l = len[x - 20];
-    for (let y = 17; y < 17 + l; y++) {
-      const tip = y === 17 + l - 1;
-      if (tip && (x + l) % 2) continue;
-      g.set(x, y, x % 4 === 0 ? C.hairDk : C.hair);
+  // Side-swept bangs: parted on the left, sweeping down past the right eye.
+  for (let x = 19; x <= 45; x++) {
+    const l = x < 26 ? 3 + (26 - x) * 0.5 : 1 + (x - 26) * 0.36;
+    for (let y = 16; y < 17 + l; y++) {
+      const tip = y >= 16 + l - 0.5;
+      if (tip && x % 2) continue;
+      const strand = Math.round((x - 26) * 0.6 + (y - 16)) % 5 === 0;
+      g.set(x, y, strand ? C.hairDk : C.hair);
     }
   }
-  // Side locks framing the face down to the chest.
-  g.rows(14, 47, (y) => {
-    const t = (y - 14) / 33;
-    return [lerp(18, 20.5, t) + sw * t, lerp(23.5, 21.5, t) + sw * t];
-  }, (x, y) => (x === 20 && y < 24 ? C.hairHi : x === Math.round(22 - (y - 14) / 33) && y > 26 ? C.hairDk : C.hair));
-  g.rows(14, 47, (y) => {
-    const t = (y - 14) / 33;
-    return [lerp(40.5, 42.5, t) + sw * t, lerp(46, 43.5, t) + sw * t];
-  }, (x, y) => (x === Math.round(44 - (y - 14) / 33) ? C.hairDk : C.hair));
+  // Right lock framing the face.
+  g.rows(16, 40, (y) => {
+    const t = (y - 16) / 24;
+    return [lerp(41, 42.5, t) + sw * t, lerp(46.5, 44, t) + sw * t];
+  }, (x) => (x === 44 ? C.hairDk : C.hair));
+  // Long ponytail draped over the left shoulder and down the front.
+  const pts: [number, number, number][] = [
+    [21, 22, 3.4],
+    [19 + sw * 0.5, 34, 3.6],
+    [20 + sw, 46, 3.4],
+    [22 + sw * 1.5, 57, 2.6],
+    [21 + sw * 2, 64, 1.2],
+  ];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0, r0] = pts[i];
+    const [x1, y1, r1] = pts[i + 1];
+    g.stroke(x0, y0, x1, y1, r0, r1, C.hair);
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    g.stroke(x0 - 1, y0 + 2, x1 - 1, y1, 0.5, 0.5, C.hairHi);
+    g.stroke(x0 + 1.5, y0 + 2, x1 + 1, y1, 0.5, 0.5, C.hairDk);
+  }
   // Glossy highlight band.
   for (let x = 23; x <= 41; x++) {
     if (x % 5 === 2) continue;
-    const y = 11 + Math.round(((x - 32) / 9) ** 2 * 2);
+    const y = 12 + Math.round(((x - 32) / 9) ** 2 * 2);
     g.set(x, y, C.hairHi);
     if (x % 3 === 0) g.set(x, y + 1, C.hairHi);
   }
+  return g.outline(C.ink);
+}
+
+function sunglasses(): Pix {
+  // Pushed up on top of her head.
+  const g = new Pix();
+  for (const cx of [26.5, 37.5]) {
+    g.ellipse(cx, 9.5, 4, 2.4, (x, y) => (x === Math.round(cx) - 2 && y === 9 ? C.lensHi : C.lens));
+  }
+  g.rect(30, 9, 34, 9, C.gold);
   return g.outline(C.ink);
 }
 
@@ -286,53 +316,57 @@ function flower(): Pix {
   const g = new Pix();
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-    g.ellipse(19 + Math.cos(a) * 2.6, 12 + Math.sin(a) * 2.6, 2.1, 2.1, i % 2 ? C.flower2 : C.flower);
+    g.ellipse(46 + Math.cos(a) * 2.4, 13 + Math.sin(a) * 2.4, 2, 2, i % 2 ? C.flower2 : C.flower);
   }
-  g.ellipse(19, 12, 1.2, 1.2, C.gold);
+  g.ellipse(46, 13, 1.1, 1.1, C.gold);
   return g.outline(C.ink);
 }
 
 function face(g: Pix, p: Pose): void {
   const eye = (x0: number, right: boolean, closed: boolean) => {
     const out = right ? x0 + 6 : x0; // outer corner
+    const o = right ? 1 : -1;
     if (closed) {
       if (p.mood === "wink" && right) {
-        // Happy "^" wink.
+        // Playful "^" wink.
         g.set(x0, 26, C.ink);
         g.set(x0 + 1, 25, C.ink);
         g.rect(x0 + 2, 24, x0 + 4, 24, C.ink);
         g.set(x0 + 5, 25, C.ink);
         g.set(x0 + 6, 26, C.ink);
+        g.set(out + o, 25, C.ink);
       } else {
-        g.rect(x0, 26, x0 + 6, 26, C.ink);
-        g.set(out + (right ? 1 : -1), 25, C.ink);
+        // Closed lids curve down with long lashes.
+        g.rect(x0 + 1, 26, x0 + 5, 26, C.ink);
+        g.set(x0, 25, C.ink);
+        g.set(x0 + 6, 25, C.ink);
+        g.set(out + o, 24, C.ink);
         g.rect(x0 + 2, 27, x0 + 4, 27, C.lash);
       }
       return;
     }
     const wow = p.mood === "wow";
-    // Sclera.
-    g.rect(x0 + 1, 22, x0 + 5, 27, C.white);
-    // Iris with a dark-to-bright gradient, pupil and highlights.
+    // Heavy, relaxed upper lid unless she's surprised.
+    const lid = wow ? 21 : 23;
+    g.rect(x0 + 1, lid, x0 + 5, 27, C.white);
     const cx = x0 + 3.5;
-    const cy = 25;
-    g.ellipse(cx, cy, wow ? 2.3 : 2.7, wow ? 3 : 3.4, (_x, y) => (y <= 23 ? C.iris0 : y <= 25 ? C.iris1 : C.iris2));
-    g.ellipse(cx, cy - 0.3, wow ? 0.8 : 1.2, wow ? 1 : 1.5, C.iris0);
-    g.rect(x0 + 2, 23, x0 + 2, 24, C.white);
-    g.set(x0 + 4, 27, C.white);
-    // Thick upper lash line with a flick at the outer corner.
-    g.rect(x0, 21, x0 + 6, 21, C.ink);
-    g.rect(x0 + 1, 22, x0 + 5, 22, p.mood === "sad" ? C.ink : C.iris0);
-    g.set(out, 22, C.ink);
-    g.set(out + (right ? 1 : -1), 20, C.ink);
-    g.set(out + (right ? 1 : -1), 21, C.ink);
+    g.ellipse(cx, 25.2, wow ? 2.3 : 2.6, wow ? 3 : 3.2, (_x, y) => (y < lid ? 0 : y <= lid + 1 ? C.iris0 : y <= 25 ? C.iris1 : C.iris2));
+    g.ellipse(cx, 25, wow ? 0.8 : 1.1, wow ? 1 : 1.3, (_x, y) => (y < lid ? 0 : C.iris0));
+    g.set(x0 + 2, lid + 1, C.white);
+    // Thick lid line, lashes sweeping out at the corner.
+    g.rect(x0, lid - 1, x0 + 6, lid - 1, C.ink);
+    g.rect(x0 + 1, lid, x0 + 5, lid, p.mood === "sad" ? C.ink : C.iris0);
+    g.set(out, lid, C.ink);
+    g.set(out + o, lid - 2, C.ink);
+    g.set(out + o, lid - 1, C.ink);
+    g.set(out + 2 * o, lid - 3, C.ink);
     // Lower lash.
     g.rect(x0 + 2, 28, x0 + 4, 28, C.lash);
     g.set(out, 27, C.lash);
   };
   eye(23, false, p.blink);
   eye(35, true, p.blink || p.mood === "wink");
-  // Brows (drawn over the bangs, anime style).
+  // Elegant thin brows.
   const by = p.mood === "wow" ? 17 : 19;
   if (p.mood === "sad") {
     g.rect(24, 19, 26, 19, C.hairDk);
@@ -340,33 +374,44 @@ function face(g: Pix, p: Pose): void {
     g.rect(36, 18, 37, 18, C.hairDk);
     g.rect(38, 19, 40, 19, C.hairDk);
   } else {
-    g.rect(24, by, 28, by, C.hairDk);
-    g.rect(36, by, 40, by, C.hairDk);
-    g.set(23, by + 1, C.hairDk);
-    g.set(41, by + 1, C.hairDk);
+    g.rect(25, by, 28, by, C.hairDk);
+    g.rect(36, by, 39, by, C.hairDk);
+    g.set(24, by + 1, C.hairDk);
+    g.set(40, by + 1, C.hairDk);
   }
-  // Nose and blush.
+  // Nose, soft blush and a beauty mark.
   g.set(32, 29, C.skin3);
   g.set(33, 30, C.skin2);
-  g.rect(22, 29, 26, 30, C.blush);
-  g.rect(38, 29, 42, 30, C.blush);
-  for (const x of [23, 25, 39, 41]) g.set(x, 29, C.blush2);
-  // Mouth.
+  g.rect(23, 29, 26, 29, C.blush);
+  g.rect(38, 29, 41, 29, C.blush);
+  g.set(40, 31, C.mole);
+  // Gold hoop earring peeking out on the right.
+  g.set(43, 31, C.gold);
+  g.rect(42, 32, 42, 33, C.gold);
+  g.rect(44, 32, 44, 33, C.goldDk);
+  g.set(43, 34, C.goldDk);
+  // Full, glossy lips.
   if (p.mood === "wow") {
     g.rect(31, 32, 33, 34, C.mouth);
     g.rect(31, 34, 33, 34, C.tongue);
+    g.rect(31, 31, 33, 31, C.lip);
+    g.rect(31, 35, 33, 35, C.lip);
   } else if (p.talk) {
+    g.rect(30, 31, 34, 31, C.lip);
     g.rect(30, 32, 34, 33, C.mouth);
     g.rect(31, 33, 33, 33, C.tongue);
-    g.rect(31, 31, 33, 31, C.lip);
+    g.rect(31, 34, 33, 34, C.lip);
   } else if (p.mood === "sad") {
     g.rect(31, 32, 33, 32, C.lip);
     g.set(30, 33, C.lip);
     g.set(34, 33, C.lip);
+    g.rect(31, 33, 33, 33, C.lip2);
   } else {
-    g.set(30, 32, C.lip);
-    g.rect(31, 33, 33, 33, C.lip);
-    g.set(34, 32, C.lip);
+    // A knowing smile.
+    g.set(29, 31, C.lip);
+    g.rect(30, 32, 34, 32, C.lip);
+    g.set(35, 31, C.lip);
+    g.rect(31, 33, 33, 33, C.lip2);
   }
 }
 
@@ -377,6 +422,7 @@ export function drawBae(p: Pose): Uint32Array {
   g.over(leftArm());
   g.over(head());
   g.over(hairFront(p));
+  g.over(sunglasses());
   g.over(rightArm());
   g.over(flower());
   face(g, p);
