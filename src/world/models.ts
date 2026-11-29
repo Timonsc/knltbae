@@ -98,6 +98,144 @@ export function palm(seed: number): Built {
   return { vm, voxel: 0.3, ao: 0.25 };
 }
 
+// Japanese cedar (sugi): a tall straight trunk under stacked dark-green
+// tiers narrowing to a spire.
+export function cedar(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(13, 13, 34);
+  const top = 28 + Math.floor(r() * 5);
+  for (let z = 0; z < top - 4; z++) vm.cylinder(6.5, 6.5, z < 2 ? 1.3 : 0.9, z, z, (x, y, zz) => jitter(hex("#6a4433"), x, y, zz, 0.1));
+  const dark = hex("#1f5a3a");
+  const mid = hex("#28704a");
+  const lite = hex("#3a8a58");
+  for (let z = 7; z <= top; z++) {
+    const t = (z - 7) / (top - 7);
+    // Tiers: the radius swells and pulls back every few layers.
+    const tier = 0.75 + 0.25 * Math.abs(Math.sin(z * 0.85 + seed));
+    const rad = (1 - t) * 5.6 * tier + 0.6;
+    vm.cylinder(6.5 + Math.sin(z * 0.4 + seed) * 0.3, 6.5, rad, z, z, (x, y, zz) => {
+      const n = hash2(x * 7 + zz * 3, y * 5 - zz);
+      return n > 0.85 ? lite : n < 0.35 ? dark : mid;
+    });
+  }
+  return { vm, voxel: 0.36, ao: 0.4 };
+}
+
+// Broadleaf camphor tree: a thick trunk under a big, dense, dark dome.
+export function camphor(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(27, 27, 24);
+  const bark = hex("#5e4636");
+  const trunkTop = 7 + Math.floor(r() * 3);
+  for (let z = 0; z <= trunkTop; z++) vm.cylinder(13.5, 13.5, z < 2 ? 2.1 : 1.5, z, z, (x, y, zz) => jitter(bark, x, y, zz, 0.12));
+  const leaf = [hex("#245e34"), hex("#2e7a3c"), hex("#3a8c44"), hex("#4ea052")];
+  const blobs = 6 + Math.floor(r() * 3);
+  for (let i = 0; i < blobs; i++) {
+    const a = (i / blobs) * Math.PI * 2 + r() * 0.5;
+    const reach = i === 0 ? 0 : 3 + r() * 4;
+    const cx = 13.5 + Math.cos(a) * reach;
+    const cy = 13.5 + Math.sin(a) * reach;
+    const cz = trunkTop + 4 + r() * 5 + (i === 0 ? 3 : 0);
+    for (let t = 0; t <= 1; t += 0.1) vm.set(Math.floor(13.5 + (cx - 13.5) * t), Math.floor(13.5 + (cy - 13.5) * t), Math.floor(trunkTop + (cz - 2 - trunkTop) * t), bark);
+    const rad = 4 + r() * 2;
+    vm.ellipsoid(cx, cy, cz, rad, rad, rad * 0.75, (x, y, z) => {
+      const n = hash2(x * 11 + z * 5, y * 13 - z * 7);
+      const k = Math.min(3, Math.max(0, Math.floor(n * 3 + (z - cz) / rad)));
+      return leaf[k];
+    });
+  }
+  return { vm, voxel: 0.36, ao: 0.4 };
+}
+
+// Japanese maple (momiji): a slim, branching trunk with airy red-orange
+// layers of leaves.
+export function maple(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(19, 19, 15);
+  const bark = hex("#5a3a32");
+  for (let z = 0; z <= 5; z++) vm.cylinder(9.5, 9.5, z < 1 ? 1.2 : 0.8, z, z, bark);
+  const leaf = [hex("#c8322e"), hex("#e0482f"), hex("#f0743a"), hex("#a82a34")];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + r() * 0.7;
+    const reach = 2 + r() * 4;
+    const cx = 9.5 + Math.cos(a) * reach;
+    const cy = 9.5 + Math.sin(a) * reach;
+    const cz = 7 + r() * 5;
+    for (let t = 0; t <= 1; t += 0.12) vm.set(Math.floor(9.5 + (cx - 9.5) * t), Math.floor(9.5 + (cy - 9.5) * t), Math.floor(5 + (cz - 6) * t), bark);
+    vm.ellipsoid(cx, cy, cz, 3.2 + r(), 3.2 + r(), 1.8, (x, y, z) => {
+      const n = hash2(x * 9 + z * 13, y * 3 + z);
+      if (n < 0.18) return 0; // airy, lacy foliage
+      return leaf[Math.floor(hash2(x + z * 5, y * 11) * leaf.length)];
+    });
+  }
+  return { vm, voxel: 0.34, ao: 0.25 };
+}
+
+// A clump of bamboo: tall jointed culms with feathery leaf sprays near the top.
+export function bamboo(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(15, 15, 44);
+  const culm = hex("#8fbf4a");
+  const node = hex("#6a9a38");
+  const leaf = [hex("#5fae48"), hex("#7cc456"), hex("#4a9a40")];
+  const stems = 7 + Math.floor(r() * 5);
+  for (let i = 0; i < stems; i++) {
+    const a = r() * Math.PI * 2;
+    const d = r() * 4;
+    const x0 = 7.5 + Math.cos(a) * d;
+    const y0 = 7.5 + Math.sin(a) * d;
+    const h = 28 + Math.floor(r() * 14);
+    const lx = Math.cos(a) * (0.6 + r());
+    const ly = Math.sin(a) * (0.6 + r());
+    for (let z = 0; z < h; z++) {
+      const t = (z / h) ** 2;
+      const x = Math.floor(x0 + lx * t * 2);
+      const y = Math.floor(y0 + ly * t * 2);
+      vm.set(x, y, z, z % 6 === 0 ? node : culm);
+      // Leaf sprays off the upper nodes.
+      if (z > h * 0.45 && z % 3 === 0)
+        for (let k = 0; k < 5; k++) {
+          const la = r() * Math.PI * 2;
+          const lr = 1 + r() * 2.5;
+          vm.set(Math.floor(x + Math.cos(la) * lr), Math.floor(y + Math.sin(la) * lr), z - (lr > 2 ? 1 : 0), leaf[k % 3]);
+        }
+    }
+  }
+  return { vm, voxel: 0.3, ao: 0.2 };
+}
+
+// Low ground cover: a fern or a tuft of tall grass.
+export function fern(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(9, 9, 5);
+  const greens = seed % 2 ? [hex("#2f8a3e"), hex("#3fa046"), hex("#57b64c")] : [hex("#6aa84a"), hex("#8cbf52"), hex("#5a9a42")];
+  const fronds = 6 + Math.floor(r() * 4);
+  for (let i = 0; i < fronds; i++) {
+    const a = (i / fronds) * Math.PI * 2 + r() * 0.5;
+    const len = 2.5 + r() * 1.8;
+    for (let s = 0; s <= len; s += 0.5) {
+      const t = s / len;
+      vm.set(Math.floor(4.5 + Math.cos(a) * s), Math.floor(4.5 + Math.sin(a) * s), Math.floor(4 * t * (1 - t) * 2.2), greens[(i + Math.floor(s)) % 3]);
+    }
+  }
+  return { vm, voxel: 0.3, ao: 0.2 };
+}
+
+// Hydrangea: a round bush covered in big blue-violet flower heads.
+export function hydrangea(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(11, 11, 7);
+  const heads = seed % 2 ? [hex("#6f8cf0"), hex("#8fa8ff"), hex("#b0a0f0")] : [hex("#c58ce8"), hex("#a87ae0"), hex("#e0b0f0")];
+  for (let i = 0; i < 3; i++)
+    vm.ellipsoid(5.5 + (r() - 0.5) * 3, 5.5 + (r() - 0.5) * 3, 2.5, 3.4 + r(), 3.4 + r(), 3.2, P.leafDark);
+  for (let i = 0; i < 9; i++) {
+    const a = r() * Math.PI * 2;
+    const d = r() * 3.5;
+    vm.ellipsoid(5.5 + Math.cos(a) * d, 5.5 + Math.sin(a) * d, 4 + r() * 1.5, 1.3, 1.3, 1.1, heads[i % 3]);
+  }
+  return { vm, voxel: 0.3, ao: 0.3 };
+}
+
 export function bush(seed: number, flowers = false): Built {
   const r = mulberry32(seed);
   const vm = new VoxelModel(9, 9, 6);
@@ -110,14 +248,6 @@ export function bush(seed: number, flowers = false): Built {
       return h > 0.7 ? P.leafLight : P.leaf;
     });
   return { vm, voxel: 0.3, ao: 0.3 };
-}
-
-// Clipped hedge along x, `len` meters long.
-export function hedge(len: number): Built {
-  const n = Math.round(len / 0.5);
-  const vm = new VoxelModel(n, 3, 3);
-  vm.box(0, 0, 0, n - 1, 2, 2, (x, y, z) => (hash2(x * 3 + z, y * 5) > 0.75 ? P.leafLight : jitter(P.leafDark, x, y, z)));
-  return { vm, voxel: 0.5, ao: 0.3 };
 }
 
 // A cluster of weathered boulders.

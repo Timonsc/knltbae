@@ -1,6 +1,6 @@
 import { type Dataset, type Match, type Player, type WinLoss, ratingDelta } from "../data/types.ts";
 import { firstName, fmtDelta, fmtRating, when } from "../data/lines.ts";
-import type { Zone } from "../world/club.ts";
+import type { Zone, ZoneId } from "../world/club.ts";
 import { drawRatingChart } from "./chart.ts";
 
 const esc = (s: string) =>
@@ -68,6 +68,10 @@ export class Panel {
 
   get open(): boolean {
     return this.zone !== null;
+  }
+
+  get zoneId(): ZoneId | undefined {
+    return this.zone?.id;
   }
 
   setData(data: Dataset): void {

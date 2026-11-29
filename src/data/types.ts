@@ -1,7 +1,8 @@
 // The contract between the scraper (writes public/data/data.json) and the site.
 // The public lookup (src/data/public.ts) builds the same shape from the
 // lookup Worker's data.
-// KNLTB ratings run from 1 (strongest) to 9: a LOWER number is BETTER.
+// KNLTB ratings: a LOWER number is BETTER. Decimal ratings get stronger towards
+// 0; public playing levels are whole numbers from 1 (strongest) to 9.
 
 export type Discipline = "singles" | "doubles";
 

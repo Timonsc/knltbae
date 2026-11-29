@@ -4,7 +4,7 @@ import { P, hex } from "./engine/color.ts";
 import { drawText, fillRect, put, textWidth } from "./engine/font.ts";
 import { FrameBuffer } from "./engine/framebuffer.ts";
 import { Renderer, type Scene } from "./engine/renderer.ts";
-import { type Line, buildLines, firstName, zoneIntro } from "./data/lines.ts";
+import { Cheers, type Line, buildLines, firstName, zoneIntro } from "./data/lines.ts";
 import { API_URL, type Picks, loadPublic, readPicks, savePicks } from "./data/lookup.ts";
 import type { LevelChange } from "./data/public.ts";
 import type { Dataset } from "./data/types.ts";
@@ -61,6 +61,10 @@ async function main(): Promise<void> {
   };
 
   const bae = new Bae($("#bae-face"), $("#bubble"), $("#bubble-text"));
+  let cheers: Cheers | null = null;
+  // Idle chatter: encouragement about the zone you're looking at, if any.
+  bae.idle = () => (lookup.open ? undefined : cheers?.next(panel?.zoneId));
+  bae.poke = () => cheers?.next(panel?.zoneId);
   let panel: Panel | null = null;
   const ratingZone = club.zones.find((z) => z.id === "rating");
   // Swaps the club over to a dataset: panel, terrace friends, labels, bae.
@@ -78,7 +82,8 @@ async function main(): Promise<void> {
     const stamp = new Date(d.generatedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     $("#updated").textContent =
       d.ratingKind === "level" ? `toernooi.nl lookup · ${stamp}` : `${d.source === "sample" ? "sample data · " : ""}updated ${stamp}`;
-    bae.say([...extra, ...buildLines(d, changes)], true);
+    cheers = new Cheers(d);
+    bae.say([...extra, ...buildLines(d, changes, cheers)], true);
   };
   // Zones the bae is currently talking about get a bouncing marker.
   let hot: Line["zone"] | undefined;
@@ -178,7 +183,8 @@ async function main(): Promise<void> {
     rig.flyTo({ tx: z.view.x, ty: z.view.y, s: 2, yaw3: z.view.yaw, vh3: z.view.viewHalf, tz3: z.view.z, pitch3: z.view.pitch ?? THIRD.pitch }, 1.8, () => {
       p.show(z);
       updateShift();
-      bae.say([zoneIntro(z.id, d)], true);
+      const cheer = z.id === "matches" || z.id === "rating" ? cheers?.next(z.id) : undefined;
+      bae.say(cheer ? [zoneIntro(z.id, d), cheer] : [zoneIntro(z.id, d)], true);
       document.body.classList.add("panel-open");
     });
   };
@@ -384,7 +390,7 @@ async function main(): Promise<void> {
     bae.say(
       [
         { text: "Psst! Everyone here is made up: it's a demo club. Tell me who you are and I'll fetch your real tournament results!", mood: "sly" },
-        ...(owner ? buildLines(owner) : []),
+        ...(owner ? buildLines(owner, [], (cheers = new Cheers(owner))) : []),
       ],
       true,
     );
