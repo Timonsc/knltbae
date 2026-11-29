@@ -12,112 +12,168 @@ export interface Built {
 const jitter = (c: Color, x: number, y: number, z: number, amt = 0.08) =>
   shade(c, 1 - amt + hash2(x * 31 + z * 7, y * 17 - z * 3) * amt * 2);
 
-export function tree(seed: number): Built {
+// Cherry tree in full bloom: a twisted dark trunk under wide pink clouds.
+export function sakura(seed: number): Built {
   const r = mulberry32(seed);
-  const vm = new VoxelModel(17, 17, 24);
-  const trunkTop = 7 + Math.floor(r() * 3);
-  vm.cylinder(8.5, 8.5, 1.3, 0, trunkTop + 2, (x, y, z) => jitter(P.trunk, x, y, z));
-  const leafBase = [P.leaf, P.leafLight, hex("#58c24a"), hex("#2f9f55")][Math.floor(r() * 4)];
-  const blobs = 4 + Math.floor(r() * 3);
+  const vm = new VoxelModel(21, 21, 20);
+  const bark = hex("#5a3a32");
+  const trunkTop = 6 + Math.floor(r() * 2);
+  for (let z = 0; z <= trunkTop; z++) vm.cylinder(10.5 + Math.sin(z * 0.5 + seed) * 0.8, 10.5, z < 2 ? 1.6 : 1.1, z, z, (x, y, zz) => jitter(bark, x, y, zz));
+  // Branches fanning out to the blossom clouds.
+  const blobs = 5 + Math.floor(r() * 3);
   for (let i = 0; i < blobs; i++) {
-    const cx = 8.5 + (r() - 0.5) * 6;
-    const cy = 8.5 + (r() - 0.5) * 6;
-    const cz = trunkTop + 4 + r() * 7;
-    const rad = 3.5 + r() * 2.5;
-    vm.ellipsoid(cx, cy, cz, rad, rad, rad * 0.9, (x, y, z) => {
-      const n = hash2(x * 13 + z, y * 7 - z * 11);
-      const base = n > 0.85 ? P.leafLight : n < 0.12 ? P.leafDark : leafBase;
-      return mix(base, P.leafLight, Math.max(0, (z - trunkTop) / 16) * 0.35);
+    const a = (i / blobs) * Math.PI * 2 + r() * 0.6;
+    const reach = 3 + r() * 4;
+    const cx = 10.5 + Math.cos(a) * reach;
+    const cy = 10.5 + Math.sin(a) * reach;
+    const cz = trunkTop + 3 + r() * 5;
+    for (let t = 0; t <= 1; t += 0.1)
+      vm.set(Math.floor(10.5 + (cx - 10.5) * t), Math.floor(10.5 + (cy - 10.5) * t), Math.floor(trunkTop + (cz - 1 - trunkTop) * t), bark);
+    const rad = 3 + r() * 2;
+    vm.ellipsoid(cx, cy, cz, rad * 1.15, rad * 1.15, rad * 0.75, (x, y, z) => {
+      const n = hash2(x * 13 + z * 3, y * 7 - z * 11);
+      if (n > 0.93) return P.white;
+      const base = n > 0.7 ? P.sakuraLight : n < 0.16 ? P.sakuraDark : P.sakura;
+      return mix(base, P.sakuraLight, Math.max(0, (z - trunkTop - 3) / 10) * 0.4);
+    });
+  }
+  return { vm, voxel: 0.36, ao: 0.3 };
+}
+
+// Japanese black pine: a leaning trunk with flat, cloud-pruned needle pads.
+export function pine(seed: number): Built {
+  const r = mulberry32(seed);
+  const vm = new VoxelModel(19, 19, 20);
+  const lean = r() > 0.5 ? 1 : -1;
+  const ox = (z: number) => 9.5 + lean * (Math.sin(z * 0.22) * 2.5 + z * 0.12);
+  for (let z = 0; z < 16; z++) vm.cylinder(ox(z), 9.5, z < 2 ? 1.5 : 1, z, z, (x, y, zz) => jitter(hex("#6b4a3a"), x, y, zz, 0.12));
+  const pads = [
+    [ox(15), 9.5, 16.5, 3.6],
+    [ox(10) - lean * 4, 8 + r() * 3, 11.5, 3.2],
+    [ox(12) + lean * 3.5, 10 + r() * 2, 13.5, 2.8],
+    [ox(7) + lean * 4.5, 9 + r() * 2, 8.5, 2.6],
+  ];
+  for (const [cx, cy, cz, rad] of pads) {
+    for (let t = 0; t <= 1; t += 0.12) vm.set(Math.floor(ox(cz - 2) + (cx - ox(cz - 2)) * t), Math.floor(9.5 + (cy - 9.5) * t), Math.floor(cz - 1), hex("#6b4a3a"));
+    vm.ellipsoid(cx, cy, cz, rad, rad * 0.9, 1.5, (x, y, z) => {
+      const n = hash2(x * 5 + z * 9, y * 11);
+      return n > 0.8 ? hex("#4f9e6a") : n < 0.2 ? P.pineDark : P.pine;
     });
   }
   return { vm, voxel: 0.38, ao: 0.35 };
 }
 
-export function poplar(seed: number): Built {
+// Coconut palm with a curving ringed trunk and drooping fronds.
+export function palm(seed: number): Built {
   const r = mulberry32(seed);
-  const vm = new VoxelModel(9, 9, 36);
-  vm.cylinder(4.5, 4.5, 0.8, 0, 8, P.trunk);
-  for (let z = 4; z < 35; z++) {
-    const t = (z - 4) / 31;
-    const rad = 3.6 * Math.sin(Math.PI * Math.pow(t, 0.8)) + 0.4;
-    vm.cylinder(4.5 + (r() - 0.5) * 0.4, 4.5, rad, z, z, (x, y, zz) =>
-      hash2(x * 5 + zz, y * 9) > 0.8 ? P.leafLight : jitter(hex("#3b9b48"), x, y, zz),
-    );
+  const vm = new VoxelModel(25, 25, 30);
+  const a = r() * Math.PI * 2;
+  const lean = 3 + r() * 3;
+  const top = 22 + Math.floor(r() * 4);
+  const tx = (z: number) => 12.5 + Math.cos(a) * lean * (z / top) ** 2;
+  const ty = (z: number) => 12.5 + Math.sin(a) * lean * (z / top) ** 2;
+  for (let z = 0; z <= top; z++) vm.cylinder(tx(z), ty(z), z < 3 ? 1.3 : 0.95, z, z, z % 3 === 0 ? shade(P.palmTrunk, 0.78) : P.palmTrunk);
+  const cx = tx(top);
+  const cy = ty(top);
+  const fronds = 7 + Math.floor(r() * 3);
+  for (let i = 0; i < fronds; i++) {
+    const fa = (i / fronds) * Math.PI * 2 + r() * 0.4;
+    const len = 8 + r() * 3;
+    const lift = 1.5 + r() * 1.5;
+    for (let s = 0; s <= len; s += 0.4) {
+      const t = s / len;
+      const x = cx + Math.cos(fa) * s;
+      const y = cy + Math.sin(fa) * s;
+      const z = top + 1 + lift * 4 * t * (1 - t) * 0.6 - t * t * 6;
+      const wdt = Math.sin(Math.PI * Math.min(1, t * 1.3)) * 1.6;
+      for (let w = -wdt; w <= wdt; w += 0.5) {
+        const px = x - Math.sin(fa) * w;
+        const py = y + Math.cos(fa) * w;
+        const edge = Math.abs(w) > wdt - 0.6;
+        vm.set(Math.floor(px), Math.floor(py), Math.floor(z - Math.abs(w) * 0.35), edge ? P.frondDark : P.frond);
+      }
+    }
   }
-  return { vm, voxel: 0.4, ao: 0.3 };
+  for (let i = 0; i < 3; i++) vm.ellipsoid(cx + Math.cos(i * 2.1) * 1.2, cy + Math.sin(i * 2.1) * 1.2, top - 0.5, 0.9, 0.9, 0.9, hex("#7a5532"));
+  return { vm, voxel: 0.3, ao: 0.25 };
 }
 
 export function bush(seed: number, flowers = false): Built {
   const r = mulberry32(seed);
   const vm = new VoxelModel(9, 9, 6);
-  const fl = [P.pink, P.yellow, P.white, P.purple, P.orange];
+  // Azaleas and hibiscus: pinks, reds and a little white.
+  const fl = [P.pink, P.sakura, hex("#ff4d6d"), P.white, hex("#e0508f")];
   for (let i = 0; i < 3; i++)
     vm.ellipsoid(4.5 + (r() - 0.5) * 3, 4.5 + (r() - 0.5) * 3, 2, 3 + r(), 3 + r(), 3, (x, y, z) => {
       const h = hash2(x * 3 + z * 5, y * 7);
-      if (flowers && h > 0.82) return fl[Math.floor(hash2(x, y + z) * fl.length)];
+      if (flowers && h > 0.78) return fl[Math.floor(hash2(x, y + z) * fl.length)];
       return h > 0.7 ? P.leafLight : P.leaf;
     });
   return { vm, voxel: 0.3, ao: 0.3 };
 }
 
-// Hedge along x, `len` meters long.
-export function hedge(len: number): Built {
-  const n = Math.round(len / 0.5);
-  const vm = new VoxelModel(n, 3, 3);
-  vm.box(0, 0, 0, n - 1, 2, 2, (x, y, z) => (hash2(x * 3 + z, y * 5) > 0.75 ? P.leafLight : jitter(P.leafDark, x, y, z)));
-  return { vm, voxel: 0.5, ao: 0.3 };
-}
-
-// Dutch "paviljoen": a low clubhouse with a striped awning, big windows
-// and a giant tennis ball on the roof.
+// Island clubhouse: white plaster and dark timber under a tiled hip roof
+// with upturned eaves, a giant tennis ball on the ridge.
 export function clubhouse(): Built {
   const W = 48;
   const D = 30;
-  const vm = new VoxelModel(W, D, 18);
-  // Foundation and walls.
-  vm.box(0, 2, 0, W - 1, D - 1, 0, hex("#d8cbb6"));
+  const vm = new VoxelModel(W, D, 26);
+  const timber = hex("#4a2f2a");
+  const shoji = hex("#fff4dc");
+  // Stone plinth and walls.
+  vm.box(0, 2, 0, W - 1, D - 1, 0, (x, y, z) => jitter(P.stone, x, y, z, 0.06));
   vm.box(1, 3, 1, W - 2, D - 2, 6, (x, y, z) => {
     const edge = x === 1 || x === W - 2 || y === 3 || y === D - 2;
     if (!edge) return P.wall;
-    // Windows band on the court-facing (north) side and front.
+    if (z === 6 || z === 1 || x % 6 === 1) return timber; // posts and beams
     const north = y === D - 2;
     const south = y === 3;
-    if ((north || south) && z >= 2 && z <= 5 && x % 6 !== 0 && x > 3 && x < W - 4) return P.glass;
-    if (south && x >= 22 && x <= 25 && z <= 5) return P.woodDark; // door
-    return (x + y) % 2 === 0 ? P.wall : shade(P.wall, 0.96);
+    if (south && x >= 22 && x <= 25 && z <= 5) return x === 22 || x === 25 ? timber : hex("#c8463a"); // door curtain
+    // Shoji screens with a lattice.
+    if ((north || south) && z >= 2 && z <= 5 && x > 2 && x < W - 3) return (x + z) % 3 === 0 ? hex("#d6c09a") : shoji;
+    return P.wall;
   });
-  // Roof with overhang and red trim.
-  vm.box(0, 1, 7, W - 1, D - 1, 7, P.roofDark);
-  vm.box(0, 1, 8, W - 1, D - 1, 8, (x, y) => {
-    if (x === 0 || y === 1 || x === W - 1 || y === D - 1) return P.roof;
-    // Solar panels in rows, the rest is teal roofing.
-    const panel = x > 3 && x < 16 && y > 4 && y < D - 4 && (y - 5) % 4 < 3;
-    if (panel) return (x + y) % 2 ? hex("#2d4a8a") : hex("#3a5aa0");
-    return hash2(x, y) > 0.85 ? hex("#45c9b9") : hex("#3db8a9");
-  });
-  // Striped awning over the terrace (north side).
-  for (let x = 2; x < W - 2; x++)
-    for (let y = 0; y < 2; y++) {
-      // Awning hangs off the north wall.
-      const c = Math.floor(x / 3) % 2 === 0 ? P.white : P.pink;
-      vm.set(x, D - 1 - y, 6 - y, c);
-    }
-  // Rooftop sign posts + giant ball.
-  vm.box(19, 14, 9, 20, 15, 10, P.ink);
-  vm.box(28, 14, 9, 29, 15, 10, P.ink);
-  vm.ellipsoid(24, 15, 13.5, 4.6, 4.6, 4.6, (x, y, z) => {
+  // Hip roof: each layer steps inward; the bottom one overhangs as eaves.
+  let k = 0;
+  for (; ; k++) {
+    const x0 = 2 * k - 1;
+    const x1 = W - 2 * k;
+    const y0 = 1 + 2 * k;
+    const y1 = D - 2 * k;
+    if (y1 - y0 < 2) break;
+    vm.box(x0, y0, 7 + k, x1, y1, 7 + k, (x, y) => {
+      const rim = x <= x0 || x >= x1 || y <= y0 || y >= y1;
+      if (rim && k === 0) return P.tileDark;
+      return x % 2 === 0 ? P.tile : P.tileDark;
+    });
+  }
+  const top = 7 + k;
+  // Upturned eave corners.
+  for (const [x, y] of [[-1, 1], [W - 1, 1], [-1, D - 1], [W - 1, D - 1]]) {
+    vm.set(Math.max(0, x), y, 8, P.tileDark);
+    vm.set(Math.max(0, x), y, 9, P.vermilion);
+  }
+  // Ridge with golden ornaments at the ends.
+  vm.box(2 * k, 2 * k, top, W - 1 - 2 * k, D - 2 * k, top, P.tileDark);
+  vm.box(2 * k - 1, 2 * k, top + 1, 2 * k, D - 2 * k, top + 2, P.yellow);
+  vm.box(W - 1 - 2 * k, 2 * k, top + 1, W - 2 * k, D - 2 * k, top + 2, P.yellow);
+  // Red lanterns hanging along the terrace (north) eave.
+  for (let x = 4; x < W - 3; x += 8) {
+    vm.box(x, D - 1, 5, x + 1, D - 1, 6, (_x, _y, z) => (z === 6 ? P.ink : P.vermilion));
+  }
+  // Giant ball on a stand on the ridge.
+  vm.box(23, 14, top + 1, 24, 15, top + 2, P.ink);
+  vm.ellipsoid(24, 15, top + 6.5, 4.6, 4.6, 4.6, (x, y, z) => {
     const dx = x + 0.5 - 24;
-    const dz = z + 0.5 - 13.5;
+    const dz = z + 0.5 - (top + 6.5);
     const seam = Math.abs(Math.sin(Math.atan2(dz, dx) * 2) * 2.2 - (y + 0.5 - 15)) < 0.6;
     return seam ? P.white : P.ball;
   });
-  // Chimney / AC unit.
-  vm.box(38, 18, 9, 41, 21, 10, hex("#b9c2d0"));
-  // Two big potted plants by the door.
-  vm.box(18, 0, 0, 19, 1, 1, P.brick);
-  vm.box(28, 0, 0, 29, 1, 1, P.brick);
-  vm.ellipsoid(19, 1, 3, 1.6, 1.6, 1.6, P.leafLight);
-  vm.ellipsoid(29, 1, 3, 1.6, 1.6, 1.6, P.leafLight);
+  // Potted bonsai by the door.
+  vm.box(18, 0, 0, 19, 1, 1, P.stoneDark);
+  vm.box(28, 0, 0, 29, 1, 1, P.stoneDark);
+  vm.ellipsoid(19, 1, 3, 1.8, 1.4, 1.1, P.pine);
+  vm.ellipsoid(29, 1, 3, 1.8, 1.4, 1.1, P.pine);
   return { vm, voxel: 0.5, ao: 0.15 };
 }
 
@@ -241,21 +297,20 @@ export function bench(): Built {
   return { vm, voxel: 0.25, ao: 0.1 };
 }
 
-// A rack with colorful Dutch bikes.
-export function bikeRack(): Built {
-  const vm = new VoxelModel(24, 8, 5);
-  const frames = [P.pink, P.teal, P.yellow, P.purple, P.orange, P.white];
-  for (let i = 0; i < 6; i++) {
-    const x = 1 + i * 4;
-    const c = frames[i];
-    vm.box(x, 0, 0, x, 7, 0, P.netDark); // wheels footprint
-    vm.ellipsoid(x + 0.5, 1.5, 2, 0.6, 1.6, 1.8, P.netDark);
-    vm.ellipsoid(x + 0.5, 6.5, 2, 0.6, 1.6, 1.8, P.netDark);
-    vm.box(x, 2, 2, x, 6, 3, c);
-    vm.box(x, 6, 4, x, 6, 4, P.ink);
-    vm.box(x - 1, 7, 4, x + 1, 7, 4, P.ink);
-  }
-  return { vm, voxel: 0.25, ao: 0.1 };
+// Stone lantern (toro) with a warm glow in its fire box.
+export function stoneLantern(): Built {
+  const vm = new VoxelModel(7, 7, 13);
+  const st = (x: number, y: number, z: number) => jitter(P.stone, x, y, z, 0.1);
+  vm.box(1, 1, 0, 5, 5, 0, st);
+  vm.box(2, 2, 1, 4, 4, 1, st);
+  vm.box(3, 3, 2, 3, 3, 5, st);
+  vm.box(1, 1, 6, 5, 5, 6, st);
+  vm.box(2, 2, 7, 4, 4, 8, (x, y) => (x === 3 || y === 3 ? hex("#ffd27a") : P.stoneDark));
+  vm.box(0, 0, 9, 6, 6, 9, P.stoneDark);
+  vm.box(1, 1, 10, 5, 5, 10, st);
+  vm.box(2, 2, 11, 4, 4, 11, st);
+  vm.set(3, 3, 12, P.stoneDark);
+  return { vm, voxel: 0.2, ao: 0.15 };
 }
 
 export function ballPyramid(): Built {
@@ -272,30 +327,68 @@ export function ballPyramid(): Built {
   return { vm, voxel: 0.2, ao: 0.2 };
 }
 
-export function flagpole(color: Color): Built {
-  const vm = new VoxelModel(6, 1, 24);
-  vm.box(0, 0, 0, 0, 0, 23, P.white);
-  vm.box(1, 0, 18, 5, 0, 22, (x, _y, z) => (z === 20 ? P.white : (x + z) % 5 === 0 ? shade(color, 0.85) : color));
+// Koinobori: carp streamers flying from a pole.
+export function koinobori(colors: Color[]): Built {
+  const vm = new VoxelModel(16, 3, 28);
+  vm.box(0, 1, 0, 0, 1, 27, P.white);
+  vm.box(0, 0, 27, 0, 2, 27, P.yellow);
+  colors.forEach((c, i) => {
+    const len = 14 - i * 2.5;
+    const zc = 24 - i * 4.5;
+    for (let s = 0; s < len; s++) {
+      const t = s / len;
+      const rz = 1.6 * (1 - t * 0.55);
+      const wave = Math.sin(t * 6 + i) * 0.6;
+      for (let z = Math.floor(zc - rz + wave); z <= Math.ceil(zc + rz + wave); z++)
+        for (let y = 0; y < 3; y++) {
+          const belly = z < zc + wave - rz * 0.2;
+          let col = belly ? mix(c, P.white, 0.55) : (s + z) % 3 === 0 ? shade(c, 0.8) : c;
+          if (s === 1 && Math.round(zc + wave + rz * 0.3) === z) col = y === 1 ? P.ink : P.white; // eye
+          if (s === 0) col = P.white; // mouth ring
+          vm.set(1 + s, y, z, col);
+        }
+    }
+    // Forked tail.
+    vm.set(1 + Math.ceil(len), 1, Math.round(zc + 1.2), c);
+    vm.set(1 + Math.ceil(len), 1, Math.round(zc - 1.2), c);
+  });
   return { vm, voxel: 0.3, ao: 0 };
 }
 
-export function windmill(): Built {
-  const vm = new VoxelModel(17, 17, 30);
-  for (let z = 0; z < 20; z++) {
-    const rad = 5.5 - z * 0.15;
-    vm.cylinder(8.5, 8.5, rad, z, z, z < 3 ? P.brick : hex("#5c6b7a"));
+// Vermilion torii gate; the lintel ends sweep up.
+export function torii(): Built {
+  const W = 24;
+  const vm = new VoxelModel(W, 4, 24);
+  for (const x of [4, 18]) {
+    vm.box(x, 1, 0, x + 1, 2, 1, P.ink);
+    vm.box(x, 1, 2, x + 1, 2, 19, P.vermilion);
   }
-  vm.ellipsoid(8.5, 8.5, 20, 3.4, 3.4, 2.6, hex("#3f4a57"));
-  // Sails: an X in the x/z plane on the south face.
-  for (let i = -9; i <= 9; i++) {
-    for (const [sx, sz] of [[1, 1], [1, -1]]) {
-      const x = Math.round(8.5 + i * 0.7 * sx);
-      const z = Math.round(20 + i * 0.7 * sz);
-      vm.set(x, 2, z, Math.abs(i) > 2 && (i + 20) % 2 ? P.white : P.woodDark);
-      vm.set(x + 1, 2, z, Math.abs(i) > 2 ? P.white : P.woodDark);
-    }
+  vm.box(2, 1, 15, W - 3, 2, 16, P.vermilion); // nuki
+  vm.box(11, 1, 17, 12, 2, 19, P.vermilionDark); // center strut
+  vm.box(1, 0, 20, W - 2, 3, 21, P.vermilion); // shimaki
+  vm.box(0, 0, 22, W - 1, 3, 22, P.ink); // kasagi
+  vm.box(0, 0, 23, 1, 3, 23, P.ink);
+  vm.box(W - 2, 0, 23, W - 1, 3, 23, P.ink);
+  return { vm, voxel: 0.3, ao: 0.1 };
+}
+
+// Snow-capped volcano on the horizon (only seen from low camera angles).
+export function volcano(): Built {
+  const N = 84;
+  const H = 34;
+  const vm = new VoxelModel(N, N, H);
+  for (let z = 0; z < H; z++) {
+    const t = z / H;
+    const rad = (N / 2 - 0.5) * Math.pow(1 - t * 0.93, 1.7);
+    vm.cylinder(N / 2, N / 2, rad, z, z, (x, y) => {
+      const a = Math.atan2(y + 0.5 - N / 2, x + 0.5 - N / 2);
+      const snowLine = 0.6 - 0.1 * Math.abs(Math.sin(a * 6)) - 0.04 * hash2(x, y);
+      if (t > snowLine) return hash2(x * 3, y + z) > 0.85 ? hex("#dfe8ff") : P.white;
+      if (t < 0.1) return hex("#3f8f5a");
+      return Math.sin(a * 9 + z * 0.3) > 0.6 ? hex("#56699a") : hex("#4c5f8c");
+    });
   }
-  return { vm, voxel: 0.8, ao: 0.2 };
+  return { vm, voxel: 2.6, ao: 0 };
 }
 
 export function cloud(seed: number): Built {

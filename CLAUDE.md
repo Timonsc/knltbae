@@ -9,7 +9,7 @@ KNLTBae: a static GitHub Pages site that is a 2.5D pixel-art tennis club game sh
 - `npm run dev` - Vite dev server; append `?debug` to the URL for render time / resolution / zoom stats
 - `npm run build` - typechecks the site (`tsconfig.json`) and the Worker (`worker/tsconfig.json`), then Vite build into `dist/` (the typecheck/lint gate)
 - `npm test` - executable `*.check.ts` scripts: scraper `merge()`, toernooi.nl parsers against `worker/fixtures/`, lookup -> `Dataset` mapping; run in CI before the build
-- `npm run worker:dev` - lookup Worker on `localhost:8787`; `npm run dev` uses it unless `VITE_API_URL` is set
+- `npm run worker:dev` - lookup Worker on `localhost:8787`; `npm run dev` only uses it with `VITE_API_URL=http://localhost:8787` (otherwise sample data only, no lookup)
 - `npm run sample-data` - regenerate fictional `public/data/data.json`
 - `npm run scrape -- <out.json> [--dump]` - Playwright scraper; needs `KNLTB_USERNAME`/`KNLTB_PASSWORD` (see README for optional env vars). `--dump` saves visited pages' HTML to `scraper/debug/`.
 
@@ -22,7 +22,7 @@ For visual checks, drive the page in a browser (e.g. phone viewport 390x844x3). 
 **Data contract** - `src/data/types.ts` defines `Dataset`, what the site renders. Two producers: the scraper (writes `public/data/data.json`, fetched relative since Vite `base` is `./`; `ratingKind: "rating"`) and the public lookup (`src/data/public.ts` maps Worker profiles, contract in `src/data/api.ts`; `ratingKind: "level"`: whole levels, no per-match deltas, so panels hide delta chips and the chart). KNLTB ratings: lower is better, so a negative `ratingAfter - ratingBefore` is an improvement (shown green ▲). Keep this inversion consistent everywhere (chips, chart y-axis, bae lines).
 
 **Renderer** (`src/engine/`) - everything is drawn into a low-res `FrameBuffer` (Uint32 RGBA color + Float32 depth) blitted with `putImageData` and upscaled by an integer factor via CSS `image-rendering: pixelated` (`resize()` in `main.ts` picks the factor). Colors are packed `0xAABBGGRR`; `0` means empty/transparent in voxel and layer data. `Renderer.render` passes, in order:
-1. Ground: per-pixel ray/plane intersection sampling the baked ground texture (or the procedural `outside` polder), cloud-shadow map, distance haze. Stores per-pixel ground world coords for later shadows.
+1. Ground: per-pixel ray/plane intersection sampling the baked ground texture (or the procedural `outside` sea around the island), cloud-shadow map, distance haze. Stores per-pixel ground world coords for later shadows.
 2. Dynamic round shadows (`casters`) applied only to ground pixels.
 3. Sprite stacks, sorted front-to-back: each layer of a `StackModel` is a horizontal textured plane ray-intersected per pixel with a depth test. Sub-layers are inserted when consecutive layers are far apart on screen (low angles), and layer screen bounds are clipped against the near plane via `Camera.polyBounds`. Both are critical for performance and for avoiding holes; keep them when changing the inner loop.
 4. Billboard balls, then clouds (ordered dithering for opacity).
@@ -34,7 +34,7 @@ In-world labels are drawn afterwards in `main.ts` with the 3x5 bitmap font in `e
 
 **Camera** - `src/rig.ts` maps one continuous zoom value `s` (0 top-down, 1 isometric, 2 third-person) plus target/yaw/lens-shift to `CameraParams`; every view is a perspective camera (near-ortho views use narrow FOV + large distance). Transitions must never cut: add new view behavior as smooth functions of rig state, and use `flyTo` (tweens all state, with a "hop" for long close-up flights) or `nudge` (direct manipulation with smoothing). Lens shift (`shiftX`/`shiftY`) keeps the focused zone visible beside/above the open panel.
 
-**UI** - plain DOM over the canvas: `ui/bae.ts` (procedurally drawn 48x64 portrait with moods + typewriter speech bubble queue), `ui/panel.ts` (bottom sheet on phones, side panel on wide screens; layout breakpoints in `style.css` must match `wide()` in `main.ts`), `ui/chart.ts` (pixel rating chart). Mobile-first.
+**UI** - plain DOM over the canvas: `ui/bae.ts` (typewriter speech bubble queue, blinking, moods) drawing `ui/portrait.ts` (procedural 64x96 anime portrait, one outlined layer per body part; render it from Node for quick art review), `ui/panel.ts` (bottom sheet on phones, side panel on wide screens; layout breakpoints in `style.css` must match `wide()` in `main.ts`), `ui/chart.ts` (pixel rating chart). Mobile-first.
 
 **Public lookup** - `worker/src/parse.ts` holds pure node-html-parser parsers for www.toernooi.nl (shared by the Worker and Node checks); `worker/src/toernooi.ts` fetches with the cookie-wall consent (basic purposes only, via the real form) and an identifying User-Agent; `worker/src/index.ts` adds routing, CORS allowlist, KV cache and rate limit. Fixtures must stay fictional: the repo is public. Site side: `src/data/lookup.ts` (API, picks in URL/localStorage, level log), `src/ui/lookup.ts` (the sheet), `setData()` in `main.ts` swaps datasets live.
 
