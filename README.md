@@ -13,6 +13,7 @@ A scheduled GitHub Action scrapes Mijn KNLTB and redeploys.
 npm install
 npm run dev            # http://localhost:5173 (add ?debug for render stats)
 npm run sample-data    # regenerate fictional data in public/data/data.json
+npm test               # check the scraper merge logic
 npm run build          # typecheck + production build into dist/
 ```
 

@@ -7,7 +7,8 @@ KNLTBae: a static GitHub Pages site that is a 2.5D pixel-art tennis club game sh
 ## Commands
 
 - `npm run dev` - Vite dev server; append `?debug` to the URL for render time / resolution / zoom stats
-- `npm run build` - `tsc --noEmit` + Vite build into `dist/` (this is the only typecheck/lint gate; there are no tests)
+- `npm run build` - `tsc --noEmit` + Vite build into `dist/` (the typecheck/lint gate)
+- `npm test` - executable check of the scraper `merge()` (`scraper/merge.check.ts`); the only test, run in CI before the build
 - `npm run sample-data` - regenerate fictional `public/data/data.json`
 - `npm run scrape -- <out.json> [--dump]` - Playwright scraper; needs `KNLTB_USERNAME`/`KNLTB_PASSWORD` (see README for optional env vars). `--dump` saves visited pages' HTML to `scraper/debug/`.
 

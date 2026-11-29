@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "sample-data": "node scripts/sample-data.ts",
+    "test": "node scraper/merge.check.ts",
     "scrape": "node scraper/scrape.ts"
   },
   "devDependencies": {
