@@ -228,17 +228,22 @@ function sameName(a: string, b: string): boolean {
 // Merges with the previous dataset: keeps rating history (and players or
 // matches that were not scraped this run), and attributes each rating change
 // to the matches in that discipline that have no rating info yet and are
-// dated on or after the last recorded change, since the site doesn't show
+// first seen on or after the last recorded change, since the site doesn't show
 // per-match rating changes and results are often entered before the rating
 // is recalculated.
-function merge(prev: Dataset | null, next: Scraped[], me: string): Dataset {
+function merge(prev: Dataset | null, next: Scraped[], me: string, failed: string[]): Dataset {
   const players: Player[] = [];
   const matches: Match[] = [];
-  for (const { player, matches: scraped } of next) {
+  for (const { player: scrapedPlayer, matches: scraped } of next) {
     const old = prev?.players.find((p) => p.id === player.id);
     const oldHistory = old?.history ?? [];
     const history: RatingPoint[] = [...oldHistory];
-    const today = player.history[0];
+    const rating = {
+      singles: scrapedPlayer.rating.singles ?? old?.rating.singles ?? null,
+      doubles: scrapedPlayer.rating.doubles ?? old?.rating.doubles ?? null,
+    };
+    const player: Player = { ...scrapedPlayer, rating };
+    const today: RatingPoint = { date: scrapedPlayer.history[0].date, singles: rating.singles ?? undefined, doubles: rating.doubles ?? undefined };
     const lastH = history[history.length - 1];
     if (!lastH || lastH.singles !== today.singles || lastH.doubles !== today.doubles) {
       if (lastH?.date === today.date) history.pop();
@@ -248,9 +253,10 @@ function merge(prev: Dataset | null, next: Scraped[], me: string): Dataset {
     const seen = new Set(scraped.map((m) => m.id));
     const ms = [...scraped, ...[...known.values()].filter((m) => !seen.has(m.id))].map((m) => {
       const k = known.get(m.id);
+      const firstSeen = k ? (k.firstSeen ?? k.date) : today.date;
       return k?.ratingAfter != null && m.ratingAfter == null
-        ? { ...m, ratingBefore: k.ratingBefore, ratingAfter: k.ratingAfter }
-        : m;
+        ? { ...m, firstSeen, ratingBefore: k.ratingBefore, ratingAfter: k.ratingAfter }
+        : { ...m, firstSeen };
     });
     for (const disc of ["singles", "doubles"] as const) {
       const before = old?.rating[disc];
@@ -259,7 +265,7 @@ function merge(prev: Dataset | null, next: Scraped[], me: string): Dataset {
       let since = oldHistory[0]?.date ?? "";
       for (let i = 1; i < oldHistory.length; i++) if (oldHistory[i][disc] !== oldHistory[i - 1][disc]) since = oldHistory[i].date;
       const pending = ms
-        .filter((m) => m.discipline === disc && m.ratingAfter == null && m.date >= since)
+        .filter((m) => m.discipline === disc && m.ratingAfter == null && (m.firstSeen ?? m.date) >= since)
         .sort((a, b) => a.date.localeCompare(b.date));
       if (!pending.length) continue;
       const step = (after - before) / pending.length;
@@ -271,9 +277,8 @@ function merge(prev: Dataset | null, next: Scraped[], me: string): Dataset {
     matches.push(...ms);
     players.push({ ...player, history });
   }
-  const scrapedIds = new Set(next.map((n) => n.player.id));
   for (const p of prev?.players ?? []) {
-    if (scrapedIds.has(p.id)) continue;
+    if (!failed.includes(p.id)) continue;
     players.push(p);
     matches.push(...prev!.matches.filter((m) => m.playerId === p.id));
   }
@@ -310,18 +315,20 @@ async function main(): Promise<void> {
     friends.delete(me);
     console.log(`me: ${me}; friends: ${friends.size}`);
     const results: Scraped[] = [];
+    const failed: string[] = [];
     for (const id of [me, ...friends]) {
       try {
         results.push(await scrapePlayer(page, id));
       } catch (e) {
         console.error(`  failed for ${id}:`, e);
         if (id === me) throw e;
+        failed.push(id);
       }
     }
     const meData = results[0];
     if (meData.player.rating.singles == null && meData.player.rating.doubles == null && meData.matches.length === 0)
       throw new Error("Found neither ratings nor matches on your profile. Run with --dump and check the selectors.");
-    const data = merge(prev, results, me);
+    const data = merge(prev, results, me, failed);
     writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
     console.log(`wrote ${OUT}: ${data.players.length} players, ${data.matches.length} matches`);
   } finally {

@@ -30,6 +30,7 @@ export interface Match {
   won: boolean | null; // null = walkover/unknown
   ratingBefore?: number;
   ratingAfter?: number;
+  firstSeen?: string; // ISO date of the scrape that first saw this match
 }
 
 export interface Dataset {
