@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "sample-data": "node scripts/sample-data.ts",
-    "test": "node scraper/merge.check.ts && node worker/parse.check.ts && node src/data/public.check.ts",
+    "test": "node scraper/merge.check.ts && node worker/parse.check.ts && node src/data/public.check.ts && node src/data/lines.check.ts",
     "scrape": "node scraper/scrape.ts",
     "worker:dev": "wrangler dev -c worker/wrangler.jsonc",
     "worker:deploy": "wrangler deploy -c worker/wrangler.jsonc"

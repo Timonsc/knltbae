@@ -232,7 +232,11 @@ function head(): Pix {
   g.rows(4, 24, (y) => {
     let hw: number;
     if (y <= 14) hw = 7.2 * Math.sqrt(Math.max(0, 1 - ((y - 12.5) / 8.5) ** 2));
-    else hw = lerp(7.1, 1.6, Math.max(0, (y - 14) / 10) ** 1.35);
+    else {
+      // Jaw tapering to a soft, rounded chin.
+      hw = lerp(7.1, 2.6, Math.max(0, (y - 14) / 10) ** 1.4);
+      if (y > 22.5) hw *= Math.sqrt(Math.max(0, 1 - ((y - 22.5) / 1.8) ** 2));
+    }
     return [32 - hw, 31 + hw];
   }, (x, y) => (y > 20.5 && x < 29.5 ? C.skin2 : C.skin));
   return g.outline(C.ink);

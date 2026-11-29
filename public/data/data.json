@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T15:39:50.240Z",
+  "generatedAt": "2026-11-29T21:53:07.984Z",
   "source": "sample",
   "ratingKind": "rating",
   "me": "me",
@@ -552,7 +552,7 @@
       "partner": "Daan Mulder",
       "opponents": [
         "W. van Leeuwen",
-        "E. Meijer"
+        "K. Vos"
       ],
       "score": "3-6 1-6",
       "won": false,
@@ -614,7 +614,7 @@
       "partner": "Daan Mulder",
       "opponents": [
         "S. Bos",
-        "W. van Leeuwen"
+        "I. Dekker"
       ],
       "score": "2-6 3-6",
       "won": false,
@@ -739,7 +739,7 @@
       "partner": "Noor Smit",
       "opponents": [
         "K. Vos",
-        "K. Vos"
+        "E. Meijer"
       ],
       "score": "4-6 6-0 6-10",
       "won": false,
@@ -910,7 +910,7 @@
       "partner": "Sanne Jansen",
       "opponents": [
         "R. Peters",
-        "A. Jacobs"
+        "W. van Leeuwen"
       ],
       "score": "4-6 1-6",
       "won": false,
@@ -1009,7 +1009,7 @@
       "partner": "Joost Bakker",
       "opponents": [
         "T. van Dijk",
-        "K. Vos"
+        "E. Meijer"
       ],
       "score": "6-1 6-2",
       "won": true,
@@ -1101,7 +1101,7 @@
       "partner": "Joost Bakker",
       "opponents": [
         "L. Hendriks",
-        "T. van Dijk"
+        "S. Bos"
       ],
       "score": "6-1 0-6 10-2",
       "won": true,
@@ -1211,7 +1211,7 @@
       "partner": "Noor Smit",
       "opponents": [
         "M. de Boer",
-        "B. Kok"
+        "A. Jacobs"
       ],
       "score": "6-2 6-2",
       "won": true,
@@ -1274,7 +1274,7 @@
       "partner": "Daan Mulder",
       "opponents": [
         "K. Vos",
-        "L. Hendriks"
+        "M. de Boer"
       ],
       "score": "3-6 6-2 5-10",
       "won": false,
@@ -1306,7 +1306,7 @@
       "partner": "Alex de Vries",
       "opponents": [
         "I. Dekker",
-        "A. Jacobs"
+        "B. Kok"
       ],
       "score": "6-0 6-3",
       "won": true,
@@ -1339,7 +1339,7 @@
       "partner": "Alex de Vries",
       "opponents": [
         "E. Meijer",
-        "E. Meijer"
+        "K. Vos"
       ],
       "score": "6-3 6-4",
       "won": true,
@@ -1461,7 +1461,7 @@
       "partner": "Joost Bakker",
       "opponents": [
         "R. Peters",
-        "M. de Boer"
+        "L. Hendriks"
       ],
       "score": "6-2 6-4",
       "won": true,
@@ -1540,7 +1540,7 @@
       "partner": "Noor Smit",
       "opponents": [
         "M. de Boer",
-        "L. Hendriks"
+        "T. van Dijk"
       ],
       "score": "6-4 6-2",
       "won": true,
@@ -1652,7 +1652,7 @@
       "partner": "Noor Smit",
       "opponents": [
         "R. Peters",
-        "R. Peters"
+        "M. de Boer"
       ],
       "score": "6-1 6-2",
       "won": true,

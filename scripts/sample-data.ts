@@ -55,7 +55,8 @@ for (const p of people) {
     if (discipline === "singles") s = after;
     else d = after;
     history.push({ date: iso(date), singles: round(s), doubles: round(d) });
-    const opp = discipline === "singles" ? [pick(strangers)] : [pick(strangers), pick(strangers)];
+    const first = pick(strangers);
+    const opp = discipline === "singles" ? [first] : [first, pick(strangers.filter((x) => x !== first))];
     matches.push({
       id: `m${mid++}`,
       date: iso(date),

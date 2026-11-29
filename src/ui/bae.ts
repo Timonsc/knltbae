@@ -4,6 +4,11 @@ import { H, type Pose, S, W, drawBae } from "./portrait.ts";
 // The club's resident tennis bae: the portrait (see portrait.ts) plus the
 // typewriter speech bubble queue, blinking and moods.
 
+// Seconds of silence before she pipes up again on her own.
+const IDLE_FIRST = 12;
+const IDLE_MIN = 20;
+const IDLE_SPREAD = 15;
+
 export class Bae {
   private ctx: CanvasRenderingContext2D;
   private img: ImageData;
@@ -16,7 +21,13 @@ export class Bae {
   private nextBlink = 2;
   private blinkT = 0;
   private lastKey = "";
+  private quiet = 0; // seconds without a line on screen
+  private idleAfter = IDLE_FIRST;
   onLine?: (l: Line) => void;
+  // Asked for something to say after a quiet spell (undefined: stay quiet).
+  idle?: () => Line | undefined;
+  // Asked for something to say when she's tapped (undefined: just advance).
+  poke?: () => Line | undefined;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -28,7 +39,12 @@ export class Bae {
     this.ctx = canvas.getContext("2d")!;
     this.img = this.ctx.createImageData(W, H);
     bubble.addEventListener("click", () => this.advance());
-    canvas.addEventListener("click", () => this.advance());
+    // Tapping her (not the bubble) gets a fresh line right away.
+    canvas.addEventListener("click", () => {
+      const l = this.poke?.();
+      if (l) this.say([l], true);
+      else this.advance();
+    });
   }
 
   say(lines: Line[], interrupt = false): void {
@@ -52,6 +68,13 @@ export class Bae {
   }
 
   update(dt: number, time: number): void {
+    if (this.current || this.queue.length) this.quiet = 0;
+    else if ((this.quiet += dt) > this.idleAfter) {
+      this.quiet = 0;
+      this.idleAfter = IDLE_MIN + Math.random() * IDLE_SPREAD;
+      const l = this.idle?.();
+      if (l) this.queue.push(l);
+    }
     if (!this.current && this.queue.length) {
       this.current = this.queue.shift()!;
       this.shown = 0;
