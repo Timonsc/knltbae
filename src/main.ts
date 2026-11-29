@@ -299,8 +299,7 @@ async function main(): Promise<void> {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  // Expose for debugging / screenshots.
-  (window as unknown as { knltbae: unknown }).knltbae = { rig, club, openZone, closeZone };
+  if (debug || import.meta.env.DEV) (window as unknown as { knltbae: unknown }).knltbae = { rig, club, openZone, closeZone };
 }
 
 main();

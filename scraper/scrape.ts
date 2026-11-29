@@ -54,9 +54,6 @@ async function acceptCookies(page: Page): Promise<void> {
 async function goto(page: Page, url: string, label: string): Promise<void> {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await acceptCookies(page);
-  if (!page.url().startsWith(url.split("?")[0]) && page.url().includes("cookiewall") === false) {
-    // Redirects are fine (e.g. to a default tab); just note them.
-  }
   await dump(page, label);
 }
 
@@ -152,7 +149,7 @@ async function scrapePlayer(page: Page, idOrUrl: string): Promise<Scraped> {
       }
       const rows = [...m.querySelectorAll(".match__row")].map((r) => ({
         won: r.classList.contains("has-won"),
-        names: [...r.querySelectorAll(".match__row-title-value-content, .nav-link__value, a")].map((a) => text(a)).filter(Boolean),
+        names: [...new Set([...r.querySelectorAll(".match__row-title-value-content, .nav-link__value, a")].map((a) => text(a)).filter(Boolean))],
       }));
       const sets = [...m.querySelectorAll(".match__result .points")].map((p) =>
         [...p.querySelectorAll(".points__cell")].map((c) => text(c)),
@@ -228,15 +225,19 @@ function sameName(a: string, b: string): boolean {
   return norm(a) === norm(b) || norm(a).includes(norm(b)) || norm(b).includes(norm(a));
 }
 
-// Merges with the previous dataset: keeps rating history, and attributes
-// the rating change since the last run to the new matches in each
-// discipline when the site doesn't show per-match rating changes.
+// Merges with the previous dataset: keeps rating history (and players or
+// matches that were not scraped this run), and attributes each rating change
+// to the matches in that discipline that have no rating info yet and are
+// dated on or after the last recorded change, since the site doesn't show
+// per-match rating changes and results are often entered before the rating
+// is recalculated.
 function merge(prev: Dataset | null, next: Scraped[], me: string): Dataset {
   const players: Player[] = [];
   const matches: Match[] = [];
-  for (const { player, matches: ms } of next) {
+  for (const { player, matches: scraped } of next) {
     const old = prev?.players.find((p) => p.id === player.id);
-    const history: RatingPoint[] = [...(old?.history ?? [])];
+    const oldHistory = old?.history ?? [];
+    const history: RatingPoint[] = [...oldHistory];
     const today = player.history[0];
     const lastH = history[history.length - 1];
     if (!lastH || lastH.singles !== today.singles || lastH.doubles !== today.doubles) {
@@ -244,29 +245,37 @@ function merge(prev: Dataset | null, next: Scraped[], me: string): Dataset {
       history.push(today);
     }
     const known = new Map((prev?.matches ?? []).filter((m) => m.playerId === player.id).map((m) => [m.id, m]));
+    const seen = new Set(scraped.map((m) => m.id));
+    const ms = [...scraped, ...[...known.values()].filter((m) => !seen.has(m.id))].map((m) => {
+      const k = known.get(m.id);
+      return k?.ratingAfter != null && m.ratingAfter == null
+        ? { ...m, ratingBefore: k.ratingBefore, ratingAfter: k.ratingAfter }
+        : m;
+    });
     for (const disc of ["singles", "doubles"] as const) {
-      const fresh = ms.filter((m) => m.discipline === disc && !known.has(m.id));
       const before = old?.rating[disc];
       const after = player.rating[disc];
-      if (before != null && after != null && fresh.length && before !== after) {
-        // Split the change evenly over the new matches, oldest first.
-        fresh.sort((a, b) => a.date.localeCompare(b.date));
-        const step = (after - before) / fresh.length;
-        fresh.forEach((m, i) => {
-          m.ratingBefore = round(before + step * i);
-          m.ratingAfter = round(before + step * (i + 1));
-        });
-      }
+      if (before == null || after == null || before === after) continue;
+      let since = oldHistory[0]?.date ?? "";
+      for (let i = 1; i < oldHistory.length; i++) if (oldHistory[i][disc] !== oldHistory[i - 1][disc]) since = oldHistory[i].date;
+      const pending = ms
+        .filter((m) => m.discipline === disc && m.ratingAfter == null && m.date >= since)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (!pending.length) continue;
+      const step = (after - before) / pending.length;
+      pending.forEach((m, i) => {
+        m.ratingBefore = round(before + step * i);
+        m.ratingAfter = round(before + step * (i + 1));
+      });
     }
-    for (const m of ms) {
-      const k = known.get(m.id);
-      if (k?.ratingAfter != null && m.ratingAfter == null) {
-        m.ratingBefore = k.ratingBefore;
-        m.ratingAfter = k.ratingAfter;
-      }
-      matches.push(m);
-    }
+    matches.push(...ms);
     players.push({ ...player, history });
+  }
+  const scrapedIds = new Set(next.map((n) => n.player.id));
+  for (const p of prev?.players ?? []) {
+    if (scrapedIds.has(p.id)) continue;
+    players.push(p);
+    matches.push(...prev!.matches.filter((m) => m.playerId === p.id));
   }
   matches.sort((a, b) => b.date.localeCompare(a.date));
   return { generatedAt: new Date().toISOString(), source: "mijnknltb.toernooi.nl", me, players, matches };

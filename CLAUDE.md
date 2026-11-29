@@ -13,7 +13,7 @@ KNLTBae: a static GitHub Pages site that is a 2.5D pixel-art tennis club game sh
 
 `scripts/` and `scraper/` run directly with Node 24's native TypeScript type stripping, so they must only use erasable syntax and `import type` for types (browser code under `src/` may use parameter properties; that's why `erasableSyntaxOnly` is off).
 
-For visual checks, drive the page in a browser (e.g. phone viewport 390x844x3). `window.knltbae` exposes `{ rig, club, openZone, closeZone }` for scripting views, e.g. `knltbae.openZone(knltbae.club.zones[0])`.
+For visual checks, drive the page in a browser (e.g. phone viewport 390x844x3). `window.knltbae` (only in `npm run dev` or with `?debug`) exposes `{ rig, club, openZone, closeZone }` for scripting views, e.g. `knltbae.openZone(knltbae.club.zones[0])`.
 
 ## Architecture
 

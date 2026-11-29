@@ -69,11 +69,10 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export class Renderer {
   private p: Projected = { x: 0, y: 0, d: 0 };
   private order: { inst: StackInstance; d: number }[] = [];
-  stats = { stacks: 0, pixels: 0 };
+  stats = { stacks: 0 };
 
   render(scene: Scene, cam: Camera, fb: FrameBuffer): void {
     this.stats.stacks = 0;
-    this.stats.pixels = 0;
     this.groundPass(scene, cam, fb);
     this.castShadows(scene, cam, fb);
     this.drawStacks(scene.stacks, scene, cam, fb);
@@ -328,7 +327,6 @@ export class Renderer {
             color[i] = c;
             depth[i] = t;
             ground[i] = 0;
-            this.stats.pixels++;
             break;
           }
         }

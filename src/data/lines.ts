@@ -102,7 +102,7 @@ function discLabel(m: Match): string {
 function myMatchLine(m: Match): Line {
   const d = ratingDelta(m);
   const opp = m.opponents.join(" & ");
-  const r = d == null ? "" : ` Your ${discLabel(m)} rating ${d < 0 ? "dropped" : "went up"} ${Math.abs(d).toFixed(2)} to ${fmtRating(m.ratingAfter)}.`;
+  const r = d == null ? "" : ` Your ${discLabel(m)} rating ${d < 0 ? "improved" : "slipped"} ${Math.abs(d).toFixed(2)} to ${fmtRating(m.ratingAfter)}.`;
   if (m.won) {
     return {
       text: `You beat ${opp} ${m.score} ${when(m.date)}!${r}${d != null && d < 0 ? " Lower is better... and so is your backhand." : ""}`,

@@ -45,10 +45,6 @@ export class Rig {
     this.goal = { ...initial };
   }
 
-  get flying(): boolean {
-    return this.tween !== null;
-  }
-
   // Animate to a state over `duration` seconds. When both ends are close-up
   // views far apart, the path "hops" up towards isometric in the middle.
   flyTo(to: Partial<RigState>, duration = 1.7, done?: () => void): void {
