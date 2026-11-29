@@ -49,8 +49,12 @@ export class Rig {
   // views far apart, the path "hops" up towards isometric in the middle.
   flyTo(to: Partial<RigState>, duration = 1.7, done?: () => void): void {
     const target = { ...this.goal, ...to };
-    // Take the short way round for yaw.
-    target.yaw3 = this.state.yaw3 + wrapAngle(target.yaw3 - this.state.yaw3);
+    if (this.state.s <= 1) {
+      target.yaw3 = ISO.yaw + wrapAngle(target.yaw3 - ISO.yaw);
+      this.state.yaw3 = target.yaw3;
+    } else {
+      target.yaw3 = this.state.yaw3 + wrapAngle(target.yaw3 - this.state.yaw3);
+    }
     const dist = Math.hypot(target.tx - this.state.tx, target.ty - this.state.ty);
     const low = Math.min(this.state.s, target.s);
     const hop = low > 1.2 ? Math.min(0.9, dist / 50) * (low - 1) : 0;
@@ -91,6 +95,11 @@ export class Rig {
     const k = 1 - Math.exp(-dt * 9);
     const st = this.state;
     const g = this.goal;
+    if (st.s <= 1 && g.s <= 1) {
+      const shift = ISO.yaw + wrapAngle(g.yaw3 - ISO.yaw) - g.yaw3;
+      g.yaw3 += shift;
+      st.yaw3 += shift;
+    }
     for (const key of Object.keys(g) as (keyof RigState)[]) st[key] += (g[key] - st[key]) * k;
   }
 
