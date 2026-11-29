@@ -114,7 +114,7 @@ export class Rig {
       const e = smooth(s - 1);
       pitch = lerp(ISO.pitch, st.pitch3, e);
       fov = lerp(ISO.fov, THIRD.fov, e);
-      yaw = ISO.yaw + wrapAngle(st.yaw3 - ISO.yaw) * e;
+      yaw = lerp(ISO.yaw, st.yaw3, e);
       // vh3 is tuned for landscape; narrow screens widen it to keep the scene in frame.
       const vh = st.vh3 * Math.max(1, 0.85 / this.aspect);
       viewHalf = Math.exp(lerp(Math.log(isoHalf), Math.log(vh), e));
