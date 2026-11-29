@@ -2,7 +2,7 @@ import { type Dataset, type Match, type Player, ratingDelta } from "./types.ts";
 import type { LevelChange } from "./public.ts";
 import type { ZoneId } from "../world/club.ts";
 
-export type Mood = "happy" | "wow" | "sad" | "wink";
+export type Mood = "happy" | "wow" | "sad" | "sly";
 
 export interface Line {
   text: string;
@@ -42,7 +42,7 @@ export function buildLines(data: Dataset, changes: LevelChange[] = []): Line[] {
     text: levels
       ? `Hey ${firstName(me.name)}! I looked you up on toernooi.nl and built you a club. Let's see what you've been up to.`
       : `Hey ${firstName(me.name)}! Welcome back to the club. I've been glued to the scoreboard for you.`,
-    mood: "wink",
+    mood: "sly",
   });
   for (const c of changes) lines.push(levelChangeLine(c, c.memberId === me.id));
 
@@ -88,7 +88,7 @@ export function buildLines(data: Dataset, changes: LevelChange[] = []): Line[] {
         diff > 0
           ? `${firstName(rival.name)} is just ${diff.toFixed(2)} ahead of you in singles. Close enough to smell their deodorant.`
           : `You're ${Math.abs(diff).toFixed(2)} ahead of ${firstName(rival.name)} in singles. Don't let them catch up, babe.`,
-      mood: "wink",
+      mood: "sly",
       zone: "friends",
     });
   }
@@ -120,10 +120,10 @@ function levelRivalLine(me: Player, rival: Player): Line {
   const diff = (me.rating.singles ?? 0) - (rival.rating.singles ?? 0);
   const name = firstName(rival.name);
   if (diff === 0)
-    return { text: `You and ${name} are both level ${me.rating.singles} in singles. Sounds like a match someone should book.`, mood: "wink", zone: "friends" };
+    return { text: `You and ${name} are both level ${me.rating.singles} in singles. Sounds like a match someone should book.`, mood: "sly", zone: "friends" };
   return diff > 0
-    ? { text: `${name} is level ${rival.rating.singles} in singles, ${diff === 1 ? "just one level" : `${diff} levels`} ahead of you. Time to train, babe.`, mood: "wink", zone: "friends" }
-    : { text: `You're ${-diff === 1 ? "a level" : `${-diff} levels`} ahead of ${name} in singles. Don't let them catch up.`, mood: "wink", zone: "friends" };
+    ? { text: `${name} is level ${rival.rating.singles} in singles, ${diff === 1 ? "just one level" : `${diff} levels`} ahead of you. Time to train, babe.`, mood: "sly", zone: "friends" }
+    : { text: `You're ${-diff === 1 ? "a level" : `${-diff} levels`} ahead of ${name} in singles. Don't let them catch up.`, mood: "sly", zone: "friends" };
 }
 
 function discLabel(m: Match): string {
@@ -155,7 +155,7 @@ function friendLine(p: Player, m: Match): Line {
   const rating = d == null ? "" : ` (${discLabel(m)} ${fmtDelta(d)} → ${fmtRating(m.ratingAfter)})`;
   if (m.won)
     return { text: `${name} won ${m.score} against ${opp} at ${m.event} ${when(m.date)}${rating}. Should we be worried?`, mood: "wow", zone: "feed" };
-  return { text: `${name} lost to ${opp} ${when(m.date)}${rating}. Don't tell them I told you.`, mood: "wink", zone: "feed" };
+  return { text: `${name} lost to ${opp} ${when(m.date)}${rating}. Don't tell them I told you.`, mood: "sly", zone: "feed" };
 }
 
 function biggestMover(data: Dataset): { id: string; delta: number; disc: string } | null {
@@ -187,8 +187,8 @@ export function zoneIntro(zone: ZoneId, data: Dataset): Line {
   switch (zone) {
     case "matches":
       return data.ratingKind === "level"
-        ? { text: "Center court, baby. Every tournament match I could find from this year and last.", mood: "wink" }
-        : { text: "Center court, baby. Here's every match you played, with what it did to your rating.", mood: "wink" };
+        ? { text: "Center court, baby. Every tournament match I could find from this year and last.", mood: "sly" }
+        : { text: "Center court, baby. Here's every match you played, with what it did to your rating.", mood: "sly" };
     case "rating":
       return data.ratingKind === "level"
         ? { text: `Your levels: singles ${me?.rating.singles ?? "-"}, doubles ${me?.rating.doubles ?? "-"}. Lower is better, 1 is legendary.`, mood: "happy" }
@@ -197,7 +197,7 @@ export function zoneIntro(zone: ZoneId, data: Dataset): Line {
             mood: "happy",
           };
     case "friends":
-      return { text: "The terrace crew! Tap a friend to see their matches. I know all the gossip.", mood: "wink" };
+      return { text: "The terrace crew! Tap a friend to see their matches. I know all the gossip.", mood: "sly" };
     case "feed":
       return { text: "Fresh off the scoreboard: everything that happened lately, newest first.", mood: "wow" };
   }
