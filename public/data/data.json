@@ -1,0 +1,1740 @@
+{
+  "generatedAt": "2026-11-29T14:13:36.856Z",
+  "source": "sample",
+  "me": "me",
+  "players": [
+    {
+      "id": "me",
+      "name": "Alex de Vries",
+      "club": "TV De Gele Bal",
+      "rating": {
+        "singles": 6.4783,
+        "doubles": 6.4395
+      },
+      "history": [
+        {
+          "date": "2026-05-31",
+          "singles": 6.67,
+          "doubles": 6.35
+        },
+        {
+          "date": "2026-06-05",
+          "singles": 6.67,
+          "doubles": 6.3628
+        },
+        {
+          "date": "2026-06-16",
+          "singles": 6.67,
+          "doubles": 6.2944
+        },
+        {
+          "date": "2026-06-22",
+          "singles": 6.67,
+          "doubles": 6.3596
+        },
+        {
+          "date": "2026-07-10",
+          "singles": 6.6564,
+          "doubles": 6.3596
+        },
+        {
+          "date": "2026-08-06",
+          "singles": 6.6422,
+          "doubles": 6.3596
+        },
+        {
+          "date": "2026-08-19",
+          "singles": 6.6214,
+          "doubles": 6.3596
+        },
+        {
+          "date": "2026-08-28",
+          "singles": 6.6214,
+          "doubles": 6.4218
+        },
+        {
+          "date": "2026-09-11",
+          "singles": 6.5584,
+          "doubles": 6.4218
+        },
+        {
+          "date": "2026-09-23",
+          "singles": 6.5584,
+          "doubles": 6.3899
+        },
+        {
+          "date": "2026-10-31",
+          "singles": 6.5584,
+          "doubles": 6.4395
+        },
+        {
+          "date": "2026-11-04",
+          "singles": 6.5178,
+          "doubles": 6.4395
+        },
+        {
+          "date": "2026-11-26",
+          "singles": 6.4783,
+          "doubles": 6.4395
+        }
+      ]
+    },
+    {
+      "id": "f1",
+      "name": "Sanne Jansen",
+      "club": "TV De Gele Bal",
+      "rating": {
+        "singles": 6.2662,
+        "doubles": 5.8497
+      },
+      "history": [
+        {
+          "date": "2026-05-31",
+          "singles": 6.13,
+          "doubles": 5.81
+        },
+        {
+          "date": "2026-06-07",
+          "singles": 6.0744,
+          "doubles": 5.81
+        },
+        {
+          "date": "2026-07-16",
+          "singles": 6.0744,
+          "doubles": 5.7724
+        },
+        {
+          "date": "2026-08-30",
+          "singles": 6.0744,
+          "doubles": 5.8097
+        },
+        {
+          "date": "2026-09-04",
+          "singles": 6.0398,
+          "doubles": 5.8097
+        },
+        {
+          "date": "2026-09-19",
+          "singles": 6.089,
+          "doubles": 5.8097
+        },
+        {
+          "date": "2026-10-07",
+          "singles": 6.089,
+          "doubles": 5.7459
+        },
+        {
+          "date": "2026-10-09",
+          "singles": 6.1605,
+          "doubles": 5.7459
+        },
+        {
+          "date": "2026-10-10",
+          "singles": 6.1605,
+          "doubles": 5.8119
+        },
+        {
+          "date": "2026-10-18",
+          "singles": 6.1062,
+          "doubles": 5.8119
+        },
+        {
+          "date": "2026-10-30",
+          "singles": 6.1838,
+          "doubles": 5.8119
+        },
+        {
+          "date": "2026-11-09",
+          "singles": 6.2118,
+          "doubles": 5.8119
+        },
+        {
+          "date": "2026-11-23",
+          "singles": 6.2118,
+          "doubles": 5.8497
+        },
+        {
+          "date": "2026-11-26",
+          "singles": 6.2662,
+          "doubles": 5.8497
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "name": "Joost Bakker",
+      "club": "LTC Smashing",
+      "rating": {
+        "singles": 7.2256,
+        "doubles": 6.899
+      },
+      "history": [
+        {
+          "date": "2026-05-31",
+          "singles": 7.2,
+          "doubles": 6.9
+        },
+        {
+          "date": "2026-06-12",
+          "singles": 7.2,
+          "doubles": 6.9313
+        },
+        {
+          "date": "2026-07-05",
+          "singles": 7.2,
+          "doubles": 6.9099
+        },
+        {
+          "date": "2026-07-12",
+          "singles": 7.2,
+          "doubles": 6.8656
+        },
+        {
+          "date": "2026-07-19",
+          "singles": 7.2803,
+          "doubles": 6.8656
+        },
+        {
+          "date": "2026-08-08",
+          "singles": 7.3106,
+          "doubles": 6.8656
+        },
+        {
+          "date": "2026-08-18",
+          "singles": 7.3106,
+          "doubles": 6.8344
+        },
+        {
+          "date": "2026-08-30",
+          "singles": 7.3555,
+          "doubles": 6.8344
+        },
+        {
+          "date": "2026-08-31",
+          "singles": 7.2738,
+          "doubles": 6.8344
+        },
+        {
+          "date": "2026-09-12",
+          "singles": 7.2738,
+          "doubles": 6.8668
+        },
+        {
+          "date": "2026-09-26",
+          "singles": 7.2738,
+          "doubles": 6.8272
+        },
+        {
+          "date": "2026-09-26",
+          "singles": 7.2738,
+          "doubles": 6.7574
+        },
+        {
+          "date": "2026-10-06",
+          "singles": 7.2738,
+          "doubles": 6.7869
+        },
+        {
+          "date": "2026-11-05",
+          "singles": 7.2738,
+          "doubles": 6.8447
+        },
+        {
+          "date": "2026-11-14",
+          "singles": 7.2738,
+          "doubles": 6.899
+        },
+        {
+          "date": "2026-11-18",
+          "singles": 7.2549,
+          "doubles": 6.899
+        },
+        {
+          "date": "2026-11-25",
+          "singles": 7.2256,
+          "doubles": 6.899
+        }
+      ]
+    },
+    {
+      "id": "f3",
+      "name": "Fleur Visser",
+      "club": "TV De Gele Bal",
+      "rating": {
+        "singles": 5.0978,
+        "doubles": 4.9008
+      },
+      "history": [
+        {
+          "date": "2026-05-31",
+          "singles": 4.96,
+          "doubles": 5.1
+        },
+        {
+          "date": "2026-07-14",
+          "singles": 4.9802,
+          "doubles": 5.1
+        },
+        {
+          "date": "2026-08-11",
+          "singles": 4.9802,
+          "doubles": 5.0832
+        },
+        {
+          "date": "2026-08-12",
+          "singles": 4.9802,
+          "doubles": 5.0128
+        },
+        {
+          "date": "2026-09-04",
+          "singles": 4.9802,
+          "doubles": 4.9507
+        },
+        {
+          "date": "2026-09-12",
+          "singles": 5.0468,
+          "doubles": 4.9507
+        },
+        {
+          "date": "2026-09-16",
+          "singles": 5.0468,
+          "doubles": 4.9338
+        },
+        {
+          "date": "2026-09-17",
+          "singles": 5.0943,
+          "doubles": 4.9338
+        },
+        {
+          "date": "2026-10-01",
+          "singles": 5.0943,
+          "doubles": 4.9008
+        },
+        {
+          "date": "2026-10-12",
+          "singles": 5.0692,
+          "doubles": 4.9008
+        },
+        {
+          "date": "2026-11-07",
+          "singles": 5.1451,
+          "doubles": 4.9008
+        },
+        {
+          "date": "2026-11-11",
+          "singles": 5.0978,
+          "doubles": 4.9008
+        }
+      ]
+    },
+    {
+      "id": "f4",
+      "name": "Daan Mulder",
+      "club": "TC Netjes",
+      "rating": {
+        "singles": 7.9462,
+        "doubles": 7.3463
+      },
+      "history": [
+        {
+          "date": "2026-05-31",
+          "singles": 7.85,
+          "doubles": 7.45
+        },
+        {
+          "date": "2026-06-30",
+          "singles": 7.9271,
+          "doubles": 7.45
+        },
+        {
+          "date": "2026-07-09",
+          "singles": 7.9271,
+          "doubles": 7.3886
+        },
+        {
+          "date": "2026-07-21",
+          "singles": 7.9435,
+          "doubles": 7.3886
+        },
+        {
+          "date": "2026-07-29",
+          "singles": 7.8644,
+          "doubles": 7.3886
+        },
+        {
+          "date": "2026-09-08",
+          "singles": 7.8644,
+          "doubles": 7.3233
+        },
+        {
+          "date": "2026-09-10",
+          "singles": 7.8499,
+          "doubles": 7.3233
+        },
+        {
+          "date": "2026-09-18",
+          "singles": 7.8788,
+          "doubles": 7.3233
+        },
+        {
+          "date": "2026-09-21",
+          "singles": 7.9603,
+          "doubles": 7.3233
+        },
+        {
+          "date": "2026-10-04",
+          "singles": 7.9804,
+          "doubles": 7.3233
+        },
+        {
+          "date": "2026-10-07",
+          "singles": 7.9804,
+          "doubles": 7.3463
+        },
+        {
+          "date": "2026-11-11",
+          "singles": 7.9,
+          "doubles": 7.3463
+        },
+        {
+          "date": "2026-11-20",
+          "singles": 7.9462,
+          "doubles": 7.3463
+        }
+      ]
+    },
+    {
+      "id": "f5",
+      "name": "Noor Smit",
+      "club": "LTC Smashing",
+      "rating": {
+        "singles": 6.1772,
+        "doubles": 5.9326
+      },
+      "history": [
+        {
+          "date": "2026-05-31",
+          "singles": 6.35,
+          "doubles": 6.02
+        },
+        {
+          "date": "2026-06-06",
+          "singles": 6.2849,
+          "doubles": 6.02
+        },
+        {
+          "date": "2026-06-14",
+          "singles": 6.3642,
+          "doubles": 6.02
+        },
+        {
+          "date": "2026-06-17",
+          "singles": 6.3642,
+          "doubles": 5.9785
+        },
+        {
+          "date": "2026-06-19",
+          "singles": 6.3,
+          "doubles": 5.9785
+        },
+        {
+          "date": "2026-06-25",
+          "singles": 6.2592,
+          "doubles": 5.9785
+        },
+        {
+          "date": "2026-07-16",
+          "singles": 6.2592,
+          "doubles": 5.9403
+        },
+        {
+          "date": "2026-07-17",
+          "singles": 6.2941,
+          "doubles": 5.9403
+        },
+        {
+          "date": "2026-07-25",
+          "singles": 6.2941,
+          "doubles": 5.8666
+        },
+        {
+          "date": "2026-09-19",
+          "singles": 6.2464,
+          "doubles": 5.8666
+        },
+        {
+          "date": "2026-10-11",
+          "singles": 6.2728,
+          "doubles": 5.8666
+        },
+        {
+          "date": "2026-10-11",
+          "singles": 6.238,
+          "doubles": 5.8666
+        },
+        {
+          "date": "2026-10-12",
+          "singles": 6.238,
+          "doubles": 5.879
+        },
+        {
+          "date": "2026-10-20",
+          "singles": 6.2266,
+          "doubles": 5.879
+        },
+        {
+          "date": "2026-11-04",
+          "singles": 6.2266,
+          "doubles": 5.9326
+        },
+        {
+          "date": "2026-11-20",
+          "singles": 6.1772,
+          "doubles": 5.9326
+        }
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "id": "m12",
+      "date": "2026-11-26",
+      "playerId": "me",
+      "discipline": "singles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Ronde 1",
+      "opponents": [
+        "Y. de Wit"
+      ],
+      "score": "6-3 6-3",
+      "won": true,
+      "ratingBefore": 6.5178,
+      "ratingAfter": 6.4783
+    },
+    {
+      "id": "m25",
+      "date": "2026-11-26",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "round": "Kwartfinale",
+      "opponents": [
+        "I. Dekker"
+      ],
+      "score": "1-6 6-4 3-10",
+      "won": false,
+      "ratingBefore": 6.2118,
+      "ratingAfter": 6.2662
+    },
+    {
+      "id": "m41",
+      "date": "2026-11-25",
+      "playerId": "f2",
+      "discipline": "singles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Kwartfinale",
+      "opponents": [
+        "K. Vos"
+      ],
+      "score": "6-3 6-4",
+      "won": true,
+      "ratingBefore": 7.2549,
+      "ratingAfter": 7.2256
+    },
+    {
+      "id": "m24",
+      "date": "2026-11-23",
+      "playerId": "f1",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Poule A",
+      "partner": "Daan Mulder",
+      "opponents": [
+        "W. van Leeuwen",
+        "E. Meijer"
+      ],
+      "score": "3-6 1-6",
+      "won": false,
+      "ratingBefore": 5.8119,
+      "ratingAfter": 5.8497
+    },
+    {
+      "id": "m64",
+      "date": "2026-11-20",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Poule A",
+      "opponents": [
+        "S. Bos"
+      ],
+      "score": "4-6 6-2 3-10",
+      "won": false,
+      "ratingBefore": 7.9,
+      "ratingAfter": 7.9462
+    },
+    {
+      "id": "m79",
+      "date": "2026-11-20",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Ronde 1",
+      "opponents": [
+        "P. Brouwer"
+      ],
+      "score": "6-4 6-3",
+      "won": true,
+      "ratingBefore": 6.2266,
+      "ratingAfter": 6.1772
+    },
+    {
+      "id": "m40",
+      "date": "2026-11-18",
+      "playerId": "f2",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "round": "Halve finale",
+      "opponents": [
+        "E. Meijer"
+      ],
+      "score": "6-2 6-4",
+      "won": true,
+      "ratingBefore": 7.2738,
+      "ratingAfter": 7.2549
+    },
+    {
+      "id": "m39",
+      "date": "2026-11-14",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Ronde 2",
+      "partner": "Daan Mulder",
+      "opponents": [
+        "S. Bos",
+        "W. van Leeuwen"
+      ],
+      "score": "2-6 3-6",
+      "won": false,
+      "ratingBefore": 6.8447,
+      "ratingAfter": 6.899
+    },
+    {
+      "id": "m52",
+      "date": "2026-11-11",
+      "playerId": "f3",
+      "discipline": "singles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Halve finale",
+      "opponents": [
+        "J. de Graaf"
+      ],
+      "score": "6-2 4-6 10-4",
+      "won": true,
+      "ratingBefore": 5.1451,
+      "ratingAfter": 5.0978
+    },
+    {
+      "id": "m63",
+      "date": "2026-11-11",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "round": "Halve finale",
+      "opponents": [
+        "R. Peters"
+      ],
+      "score": "6-0 6-4",
+      "won": true,
+      "ratingBefore": 7.9804,
+      "ratingAfter": 7.9
+    },
+    {
+      "id": "m23",
+      "date": "2026-11-09",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Poule A",
+      "opponents": [
+        "Y. de Wit"
+      ],
+      "score": "1-6 6-1 3-10",
+      "won": false,
+      "ratingBefore": 6.1838,
+      "ratingAfter": 6.2118
+    },
+    {
+      "id": "m51",
+      "date": "2026-11-07",
+      "playerId": "f3",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "round": "Ronde 2",
+      "opponents": [
+        "I. Dekker"
+      ],
+      "score": "3-6 6-1 9-10",
+      "won": false,
+      "ratingBefore": 5.0692,
+      "ratingAfter": 5.1451
+    },
+    {
+      "id": "m38",
+      "date": "2026-11-05",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Clubkampioenschappen 2026",
+      "partner": "Noor Smit",
+      "opponents": [
+        "L. Hendriks",
+        "B. Kok"
+      ],
+      "score": "0-6 2-6",
+      "won": false,
+      "ratingBefore": 6.7869,
+      "ratingAfter": 6.8447
+    },
+    {
+      "id": "m11",
+      "date": "2026-11-04",
+      "playerId": "me",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Ronde 2",
+      "opponents": [
+        "Y. de Wit"
+      ],
+      "score": "6-2 6-3",
+      "won": true,
+      "ratingBefore": 6.5584,
+      "ratingAfter": 6.5178
+    },
+    {
+      "id": "m78",
+      "date": "2026-11-04",
+      "playerId": "f5",
+      "discipline": "doubles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Kwartfinale",
+      "partner": "Daan Mulder",
+      "opponents": [
+        "E. Meijer",
+        "M. de Boer"
+      ],
+      "score": "2-6 6-0 5-10",
+      "won": false,
+      "ratingBefore": 5.879,
+      "ratingAfter": 5.9326
+    },
+    {
+      "id": "m10",
+      "date": "2026-10-31",
+      "playerId": "me",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Kwartfinale",
+      "partner": "Noor Smit",
+      "opponents": [
+        "K. Vos",
+        "K. Vos"
+      ],
+      "score": "4-6 6-0 6-10",
+      "won": false,
+      "ratingBefore": 6.3899,
+      "ratingAfter": 6.4395
+    },
+    {
+      "id": "m22",
+      "date": "2026-10-30",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Poule A",
+      "opponents": [
+        "E. Meijer"
+      ],
+      "score": "2-6 6-2 4-10",
+      "won": false,
+      "ratingBefore": 6.1062,
+      "ratingAfter": 6.1838
+    },
+    {
+      "id": "m77",
+      "date": "2026-10-20",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "round": "Ronde 1",
+      "opponents": [
+        "S. Bos"
+      ],
+      "score": "6-1 6-4",
+      "won": true,
+      "ratingBefore": 6.238,
+      "ratingAfter": 6.2266
+    },
+    {
+      "id": "m21",
+      "date": "2026-10-18",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "round": "Poule A",
+      "opponents": [
+        "L. Hendriks"
+      ],
+      "score": "6-1 1-6 10-7",
+      "won": true,
+      "ratingBefore": 6.1605,
+      "ratingAfter": 6.1062
+    },
+    {
+      "id": "m50",
+      "date": "2026-10-12",
+      "playerId": "f3",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "round": "Halve finale",
+      "opponents": [
+        "R. Peters"
+      ],
+      "score": "6-4 6-2",
+      "won": true,
+      "ratingBefore": 5.0943,
+      "ratingAfter": 5.0692
+    },
+    {
+      "id": "m76",
+      "date": "2026-10-12",
+      "playerId": "f5",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Kwartfinale",
+      "partner": "Alex de Vries",
+      "opponents": [
+        "K. Vos",
+        "P. Brouwer"
+      ],
+      "score": "1-6 6-3 3-10",
+      "won": false,
+      "ratingBefore": 5.8666,
+      "ratingAfter": 5.879
+    },
+    {
+      "id": "m74",
+      "date": "2026-10-11",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "round": "Ronde 1",
+      "opponents": [
+        "J. de Graaf"
+      ],
+      "score": "3-6 0-6",
+      "won": false,
+      "ratingBefore": 6.2464,
+      "ratingAfter": 6.2728
+    },
+    {
+      "id": "m75",
+      "date": "2026-10-11",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Halve finale",
+      "opponents": [
+        "R. Peters"
+      ],
+      "score": "6-4 6-2",
+      "won": true,
+      "ratingBefore": 6.2728,
+      "ratingAfter": 6.238
+    },
+    {
+      "id": "m20",
+      "date": "2026-10-10",
+      "playerId": "f1",
+      "discipline": "doubles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Ronde 1",
+      "partner": "Noor Smit",
+      "opponents": [
+        "A. Jacobs",
+        "Y. de Wit"
+      ],
+      "score": "2-6 6-3 8-10",
+      "won": false,
+      "ratingBefore": 5.7459,
+      "ratingAfter": 5.8119
+    },
+    {
+      "id": "m19",
+      "date": "2026-10-09",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "opponents": [
+        "L. Hendriks"
+      ],
+      "score": "1-6 6-3 2-10",
+      "won": false,
+      "ratingBefore": 6.089,
+      "ratingAfter": 6.1605
+    },
+    {
+      "id": "m18",
+      "date": "2026-10-07",
+      "playerId": "f1",
+      "discipline": "doubles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Kwartfinale",
+      "partner": "Joost Bakker",
+      "opponents": [
+        "E. Meijer",
+        "R. Peters"
+      ],
+      "score": "6-3 0-6 10-7",
+      "won": true,
+      "ratingBefore": 5.8097,
+      "ratingAfter": 5.7459
+    },
+    {
+      "id": "m62",
+      "date": "2026-10-07",
+      "playerId": "f4",
+      "discipline": "doubles",
+      "event": "Herfst Smash Toernooi",
+      "partner": "Sanne Jansen",
+      "opponents": [
+        "R. Peters",
+        "A. Jacobs"
+      ],
+      "score": "4-6 1-6",
+      "won": false,
+      "ratingBefore": 7.3233,
+      "ratingAfter": 7.3463
+    },
+    {
+      "id": "m37",
+      "date": "2026-10-06",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Ronde 2",
+      "partner": "Noor Smit",
+      "opponents": [
+        "P. Brouwer",
+        "R. Peters"
+      ],
+      "score": "2-6 6-0 4-10",
+      "won": false,
+      "ratingBefore": 6.7574,
+      "ratingAfter": 6.7869
+    },
+    {
+      "id": "m61",
+      "date": "2026-10-04",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Halve finale",
+      "opponents": [
+        "B. Kok"
+      ],
+      "score": "0-6 2-6",
+      "won": false,
+      "ratingBefore": 7.9603,
+      "ratingAfter": 7.9804
+    },
+    {
+      "id": "m49",
+      "date": "2026-10-01",
+      "playerId": "f3",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Ronde 1",
+      "partner": "Joost Bakker",
+      "opponents": [
+        "K. Vos",
+        "P. Brouwer"
+      ],
+      "score": "6-0 6-3",
+      "won": true,
+      "ratingBefore": 4.9338,
+      "ratingAfter": 4.9008
+    },
+    {
+      "id": "m35",
+      "date": "2026-09-26",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Gele Bal Open 2026",
+      "partner": "Sanne Jansen",
+      "opponents": [
+        "L. Hendriks",
+        "P. Brouwer"
+      ],
+      "score": "6-0 6-0",
+      "won": true,
+      "ratingBefore": 6.8668,
+      "ratingAfter": 6.8272
+    },
+    {
+      "id": "m36",
+      "date": "2026-09-26",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Gele Bal Open 2026",
+      "round": "Poule A",
+      "partner": "Sanne Jansen",
+      "opponents": [
+        "A. Jacobs",
+        "K. Vos"
+      ],
+      "score": "6-0 0-6 10-5",
+      "won": true,
+      "ratingBefore": 6.8272,
+      "ratingAfter": 6.7574
+    },
+    {
+      "id": "m9",
+      "date": "2026-09-23",
+      "playerId": "me",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Ronde 1",
+      "partner": "Joost Bakker",
+      "opponents": [
+        "T. van Dijk",
+        "K. Vos"
+      ],
+      "score": "6-1 6-2",
+      "won": true,
+      "ratingBefore": 6.4218,
+      "ratingAfter": 6.3899
+    },
+    {
+      "id": "m60",
+      "date": "2026-09-21",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Halve finale",
+      "opponents": [
+        "K. Vos"
+      ],
+      "score": "1-6 1-6",
+      "won": false,
+      "ratingBefore": 7.8788,
+      "ratingAfter": 7.9603
+    },
+    {
+      "id": "m17",
+      "date": "2026-09-19",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "round": "Ronde 2",
+      "opponents": [
+        "A. Jacobs"
+      ],
+      "score": "4-6 6-0 8-10",
+      "won": false,
+      "ratingBefore": 6.0398,
+      "ratingAfter": 6.089
+    },
+    {
+      "id": "m73",
+      "date": "2026-09-19",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Haarlem Indoor Open",
+      "round": "Ronde 1",
+      "opponents": [
+        "J. de Graaf"
+      ],
+      "score": "6-4 6-0",
+      "won": true,
+      "ratingBefore": 6.2941,
+      "ratingAfter": 6.2464
+    },
+    {
+      "id": "m59",
+      "date": "2026-09-18",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Kwartfinale",
+      "opponents": [
+        "K. Vos"
+      ],
+      "score": "1-6 6-2 9-10",
+      "won": false,
+      "ratingBefore": 7.8499,
+      "ratingAfter": 7.8788
+    },
+    {
+      "id": "m48",
+      "date": "2026-09-17",
+      "playerId": "f3",
+      "discipline": "singles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Finale",
+      "opponents": [
+        "E. Meijer"
+      ],
+      "score": "3-6 1-6",
+      "won": false,
+      "ratingBefore": 5.0468,
+      "ratingAfter": 5.0943
+    },
+    {
+      "id": "m47",
+      "date": "2026-09-16",
+      "playerId": "f3",
+      "discipline": "doubles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Finale",
+      "partner": "Joost Bakker",
+      "opponents": [
+        "L. Hendriks",
+        "T. van Dijk"
+      ],
+      "score": "6-1 0-6 10-2",
+      "won": true,
+      "ratingBefore": 4.9507,
+      "ratingAfter": 4.9338
+    },
+    {
+      "id": "m34",
+      "date": "2026-09-12",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "partner": "Fleur Visser",
+      "opponents": [
+        "K. Vos",
+        "R. Peters"
+      ],
+      "score": "4-6 1-6",
+      "won": false,
+      "ratingBefore": 6.8344,
+      "ratingAfter": 6.8668
+    },
+    {
+      "id": "m46",
+      "date": "2026-09-12",
+      "playerId": "f3",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Ronde 2",
+      "opponents": [
+        "P. Brouwer"
+      ],
+      "score": "2-6 1-6",
+      "won": false,
+      "ratingBefore": 4.9802,
+      "ratingAfter": 5.0468
+    },
+    {
+      "id": "m8",
+      "date": "2026-09-11",
+      "playerId": "me",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "round": "Halve finale",
+      "opponents": [
+        "I. Dekker"
+      ],
+      "score": "6-2 6-4",
+      "won": true,
+      "ratingBefore": 6.6214,
+      "ratingAfter": 6.5584
+    },
+    {
+      "id": "m58",
+      "date": "2026-09-10",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "round": "Ronde 2",
+      "opponents": [
+        "L. Hendriks"
+      ],
+      "score": "6-3 3-6 10-7",
+      "won": true,
+      "ratingBefore": 7.8644,
+      "ratingAfter": 7.8499
+    },
+    {
+      "id": "m57",
+      "date": "2026-09-08",
+      "playerId": "f4",
+      "discipline": "doubles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Halve finale",
+      "partner": "Fleur Visser",
+      "opponents": [
+        "W. van Leeuwen",
+        "J. de Graaf"
+      ],
+      "score": "6-3 6-1",
+      "won": true,
+      "ratingBefore": 7.3886,
+      "ratingAfter": 7.3233
+    },
+    {
+      "id": "m16",
+      "date": "2026-09-04",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Ronde 2",
+      "opponents": [
+        "W. van Leeuwen"
+      ],
+      "score": "6-3 6-2",
+      "won": true,
+      "ratingBefore": 6.0744,
+      "ratingAfter": 6.0398
+    },
+    {
+      "id": "m45",
+      "date": "2026-09-04",
+      "playerId": "f3",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Finale",
+      "partner": "Noor Smit",
+      "opponents": [
+        "M. de Boer",
+        "B. Kok"
+      ],
+      "score": "6-2 6-2",
+      "won": true,
+      "ratingBefore": 5.0128,
+      "ratingAfter": 4.9507
+    },
+    {
+      "id": "m33",
+      "date": "2026-08-31",
+      "playerId": "f2",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "opponents": [
+        "I. Dekker"
+      ],
+      "score": "6-1 6-1",
+      "won": true,
+      "ratingBefore": 7.3555,
+      "ratingAfter": 7.2738
+    },
+    {
+      "id": "m15",
+      "date": "2026-08-30",
+      "playerId": "f1",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Finale",
+      "partner": "Daan Mulder",
+      "opponents": [
+        "T. van Dijk",
+        "P. Brouwer"
+      ],
+      "score": "1-6 6-0 6-10",
+      "won": false,
+      "ratingBefore": 5.7724,
+      "ratingAfter": 5.8097
+    },
+    {
+      "id": "m32",
+      "date": "2026-08-30",
+      "playerId": "f2",
+      "discipline": "singles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Poule A",
+      "opponents": [
+        "A. Jacobs"
+      ],
+      "score": "3-6 4-6",
+      "won": false,
+      "ratingBefore": 7.3106,
+      "ratingAfter": 7.3555
+    },
+    {
+      "id": "m7",
+      "date": "2026-08-28",
+      "playerId": "me",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Finale",
+      "partner": "Daan Mulder",
+      "opponents": [
+        "K. Vos",
+        "L. Hendriks"
+      ],
+      "score": "3-6 6-2 5-10",
+      "won": false,
+      "ratingBefore": 6.3596,
+      "ratingAfter": 6.4218
+    },
+    {
+      "id": "m6",
+      "date": "2026-08-19",
+      "playerId": "me",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Finale",
+      "opponents": [
+        "B. Kok"
+      ],
+      "score": "6-1 6-3",
+      "won": true,
+      "ratingBefore": 6.6422,
+      "ratingAfter": 6.6214
+    },
+    {
+      "id": "m31",
+      "date": "2026-08-18",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Gele Bal Open 2026",
+      "round": "Ronde 1",
+      "partner": "Alex de Vries",
+      "opponents": [
+        "I. Dekker",
+        "A. Jacobs"
+      ],
+      "score": "6-0 6-3",
+      "won": true,
+      "ratingBefore": 6.8656,
+      "ratingAfter": 6.8344
+    },
+    {
+      "id": "m44",
+      "date": "2026-08-12",
+      "playerId": "f3",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Halve finale",
+      "partner": "Joost Bakker",
+      "opponents": [
+        "B. Kok",
+        "P. Brouwer"
+      ],
+      "score": "6-2 6-1",
+      "won": true,
+      "ratingBefore": 5.0832,
+      "ratingAfter": 5.0128
+    },
+    {
+      "id": "m43",
+      "date": "2026-08-11",
+      "playerId": "f3",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "partner": "Alex de Vries",
+      "opponents": [
+        "E. Meijer",
+        "E. Meijer"
+      ],
+      "score": "6-3 6-4",
+      "won": true,
+      "ratingBefore": 5.1,
+      "ratingAfter": 5.0832
+    },
+    {
+      "id": "m30",
+      "date": "2026-08-08",
+      "playerId": "f2",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "opponents": [
+        "A. Jacobs"
+      ],
+      "score": "3-6 0-6",
+      "won": false,
+      "ratingBefore": 7.2803,
+      "ratingAfter": 7.3106
+    },
+    {
+      "id": "m5",
+      "date": "2026-08-06",
+      "playerId": "me",
+      "discipline": "singles",
+      "event": "Haarlem Indoor Open",
+      "round": "Ronde 2",
+      "opponents": [
+        "M. de Boer"
+      ],
+      "score": "6-3 6-1",
+      "won": true,
+      "ratingBefore": 6.6564,
+      "ratingAfter": 6.6422
+    },
+    {
+      "id": "m56",
+      "date": "2026-07-29",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Haarlem Indoor Open",
+      "round": "Poule A",
+      "opponents": [
+        "T. van Dijk"
+      ],
+      "score": "6-4 1-6 10-2",
+      "won": true,
+      "ratingBefore": 7.9435,
+      "ratingAfter": 7.8644
+    },
+    {
+      "id": "m72",
+      "date": "2026-07-25",
+      "playerId": "f5",
+      "discipline": "doubles",
+      "event": "Gele Bal Open 2026",
+      "round": "Ronde 1",
+      "partner": "Alex de Vries",
+      "opponents": [
+        "P. Brouwer",
+        "K. Vos"
+      ],
+      "score": "6-2 6-2",
+      "won": true,
+      "ratingBefore": 5.9403,
+      "ratingAfter": 5.8666
+    },
+    {
+      "id": "m55",
+      "date": "2026-07-21",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "opponents": [
+        "A. Jacobs"
+      ],
+      "score": "2-6 6-2 6-10",
+      "won": false,
+      "ratingBefore": 7.9271,
+      "ratingAfter": 7.9435
+    },
+    {
+      "id": "m29",
+      "date": "2026-07-19",
+      "playerId": "f2",
+      "discipline": "singles",
+      "event": "Gele Bal Open 2026",
+      "round": "Halve finale",
+      "opponents": [
+        "I. Dekker"
+      ],
+      "score": "1-6 6-2 6-10",
+      "won": false,
+      "ratingBefore": 7.2,
+      "ratingAfter": 7.2803
+    },
+    {
+      "id": "m71",
+      "date": "2026-07-17",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "round": "Ronde 1",
+      "opponents": [
+        "E. Meijer"
+      ],
+      "score": "0-6 3-6",
+      "won": false,
+      "ratingBefore": 6.2592,
+      "ratingAfter": 6.2941
+    },
+    {
+      "id": "m14",
+      "date": "2026-07-16",
+      "playerId": "f1",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Kwartfinale",
+      "partner": "Joost Bakker",
+      "opponents": [
+        "R. Peters",
+        "M. de Boer"
+      ],
+      "score": "6-2 6-4",
+      "won": true,
+      "ratingBefore": 5.81,
+      "ratingAfter": 5.7724
+    },
+    {
+      "id": "m70",
+      "date": "2026-07-16",
+      "playerId": "f5",
+      "discipline": "doubles",
+      "event": "Wintercompetitie 2026/27",
+      "round": "Kwartfinale",
+      "partner": "Fleur Visser",
+      "opponents": [
+        "J. de Graaf",
+        "P. Brouwer"
+      ],
+      "score": "6-0 6-4",
+      "won": true,
+      "ratingBefore": 5.9785,
+      "ratingAfter": 5.9403
+    },
+    {
+      "id": "m42",
+      "date": "2026-07-14",
+      "playerId": "f3",
+      "discipline": "singles",
+      "event": "Wintercompetitie 2026/27",
+      "opponents": [
+        "M. de Boer"
+      ],
+      "score": "4-6 1-6",
+      "won": false,
+      "ratingBefore": 4.96,
+      "ratingAfter": 4.9802
+    },
+    {
+      "id": "m28",
+      "date": "2026-07-12",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Finale",
+      "partner": "Sanne Jansen",
+      "opponents": [
+        "T. van Dijk",
+        "B. Kok"
+      ],
+      "score": "6-1 6-4",
+      "won": true,
+      "ratingBefore": 6.9099,
+      "ratingAfter": 6.8656
+    },
+    {
+      "id": "m4",
+      "date": "2026-07-10",
+      "playerId": "me",
+      "discipline": "singles",
+      "event": "Haarlem Indoor Open",
+      "opponents": [
+        "S. Bos"
+      ],
+      "score": "6-4 6-2",
+      "won": true,
+      "ratingBefore": 6.67,
+      "ratingAfter": 6.6564
+    },
+    {
+      "id": "m54",
+      "date": "2026-07-09",
+      "playerId": "f4",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Halve finale",
+      "partner": "Noor Smit",
+      "opponents": [
+        "M. de Boer",
+        "L. Hendriks"
+      ],
+      "score": "6-4 6-2",
+      "won": true,
+      "ratingBefore": 7.45,
+      "ratingAfter": 7.3886
+    },
+    {
+      "id": "m27",
+      "date": "2026-07-05",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Gele Bal Open 2026",
+      "round": "Poule A",
+      "partner": "Alex de Vries",
+      "opponents": [
+        "J. de Graaf",
+        "T. van Dijk"
+      ],
+      "score": "6-2 2-6 10-4",
+      "won": true,
+      "ratingBefore": 6.9313,
+      "ratingAfter": 6.9099
+    },
+    {
+      "id": "m53",
+      "date": "2026-06-30",
+      "playerId": "f4",
+      "discipline": "singles",
+      "event": "Haarlem Indoor Open",
+      "round": "Kwartfinale",
+      "opponents": [
+        "J. de Graaf"
+      ],
+      "score": "4-6 6-1 2-10",
+      "won": false,
+      "ratingBefore": 7.85,
+      "ratingAfter": 7.9271
+    },
+    {
+      "id": "m69",
+      "date": "2026-06-25",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Herfst Smash Toernooi",
+      "opponents": [
+        "J. de Graaf"
+      ],
+      "score": "6-0 2-6 10-9",
+      "won": true,
+      "ratingBefore": 6.3,
+      "ratingAfter": 6.2592
+    },
+    {
+      "id": "m3",
+      "date": "2026-06-22",
+      "playerId": "me",
+      "discipline": "doubles",
+      "event": "Gele Bal Open 2026",
+      "round": "Finale",
+      "partner": "Sanne Jansen",
+      "opponents": [
+        "E. Meijer",
+        "M. de Boer"
+      ],
+      "score": "4-6 6-1 6-10",
+      "won": false,
+      "ratingBefore": 6.2944,
+      "ratingAfter": 6.3596
+    },
+    {
+      "id": "m68",
+      "date": "2026-06-19",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Ronde 1",
+      "opponents": [
+        "E. Meijer"
+      ],
+      "score": "6-4 6-1",
+      "won": true,
+      "ratingBefore": 6.3642,
+      "ratingAfter": 6.3
+    },
+    {
+      "id": "m67",
+      "date": "2026-06-17",
+      "playerId": "f5",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Finale",
+      "partner": "Alex de Vries",
+      "opponents": [
+        "S. Bos",
+        "W. van Leeuwen"
+      ],
+      "score": "6-4 6-3",
+      "won": true,
+      "ratingBefore": 6.02,
+      "ratingAfter": 5.9785
+    },
+    {
+      "id": "m2",
+      "date": "2026-06-16",
+      "playerId": "me",
+      "discipline": "doubles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Ronde 2",
+      "partner": "Noor Smit",
+      "opponents": [
+        "R. Peters",
+        "R. Peters"
+      ],
+      "score": "6-1 6-2",
+      "won": true,
+      "ratingBefore": 6.3628,
+      "ratingAfter": 6.2944
+    },
+    {
+      "id": "m66",
+      "date": "2026-06-14",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Finale",
+      "opponents": [
+        "P. Brouwer"
+      ],
+      "score": "2-6 2-6",
+      "won": false,
+      "ratingBefore": 6.2849,
+      "ratingAfter": 6.3642
+    },
+    {
+      "id": "m26",
+      "date": "2026-06-12",
+      "playerId": "f2",
+      "discipline": "doubles",
+      "event": "Najaarscompetitie 2026",
+      "round": "Poule A",
+      "partner": "Daan Mulder",
+      "opponents": [
+        "W. van Leeuwen",
+        "J. de Graaf"
+      ],
+      "score": "3-6 6-2 7-10",
+      "won": false,
+      "ratingBefore": 6.9,
+      "ratingAfter": 6.9313
+    },
+    {
+      "id": "m13",
+      "date": "2026-06-07",
+      "playerId": "f1",
+      "discipline": "singles",
+      "event": "Najaarscompetitie 2026",
+      "opponents": [
+        "W. van Leeuwen"
+      ],
+      "score": "6-1 6-2",
+      "won": true,
+      "ratingBefore": 6.13,
+      "ratingAfter": 6.0744
+    },
+    {
+      "id": "m65",
+      "date": "2026-06-06",
+      "playerId": "f5",
+      "discipline": "singles",
+      "event": "Clubkampioenschappen 2026",
+      "round": "Ronde 2",
+      "opponents": [
+        "L. Hendriks"
+      ],
+      "score": "6-2 6-3",
+      "won": true,
+      "ratingBefore": 6.35,
+      "ratingAfter": 6.2849
+    },
+    {
+      "id": "m1",
+      "date": "2026-06-05",
+      "playerId": "me",
+      "discipline": "doubles",
+      "event": "Haarlem Indoor Open",
+      "round": "Finale",
+      "partner": "Sanne Jansen",
+      "opponents": [
+        "Y. de Wit",
+        "P. Brouwer"
+      ],
+      "score": "1-6 4-6",
+      "won": false,
+      "ratingBefore": 6.35,
+      "ratingAfter": 6.3628
+    }
+  ]
+}
