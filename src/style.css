@@ -105,6 +105,13 @@ body {
 .logo span {
   color: var(--pink);
 }
+.logo__heart {
+  width: 14px;
+  height: 12px;
+  margin: 0 2px;
+  color: var(--pink);
+  vertical-align: -1px;
+}
 .views {
   display: flex;
   gap: 6px;
@@ -186,6 +193,9 @@ body {
 .bubble p {
   margin: 0;
   min-height: 2.5em;
+}
+.bubble__name {
+  color: var(--pink);
 }
 .bubble__more {
   position: absolute;
